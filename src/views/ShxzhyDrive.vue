@@ -52,8 +52,10 @@
       <section class="toolbar">
         <!-- ===== 班级切换 ===== -->
         <div class="class-select-wrap">
-          <span class="class-label">班级</span>
+          <label class="class-label" for="class-select">班级</label>
           <select
+            id="class-select"
+            name="class_name"
             class="class-select"
             :value="currentClass"
             :disabled="classLoading || !classOptions.length"
@@ -797,7 +799,7 @@ onMounted(async () => {
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 /* ===== 设计令牌 ===== */
 .mirror-page {
   --primary: #1e40af;

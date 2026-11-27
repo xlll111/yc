@@ -734,9 +734,9 @@ const handleRefresh = async () => {
   if (isRefreshing.value) return
   isRefreshing.value = true
   try {
-    if (viewMode.value === 'tree') await loadTree()
-    else await fetchFiles()
-    await loadScanStatus()
+    const tasks = [fetchFiles(), loadScanStatus()]
+    if (viewMode.value === 'tree') tasks.push(loadTree())
+    await Promise.all(tasks)
     ElMessage.success('刷新成功')
   } finally {
     isRefreshing.value = false
@@ -787,8 +787,8 @@ const openDetail = async (item) => {
 /* ---------------- 副作用 ---------------- */
 watch(includeDeleted, () => {
   page.value = 1
+  fetchFiles()
   if (viewMode.value === 'tree') loadTree()
-  else fetchFiles()
 })
 
 onMounted(async () => {

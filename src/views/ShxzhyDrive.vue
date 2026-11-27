@@ -798,10 +798,8 @@ onMounted(async () => {
   loadScanStatus()
 })
 </script>
-
-<style lang="scss" scoped>
-/* ===== 设计令牌 ===== */
-.mirror-page {
+<style>
+:root {
   --primary: #1e40af;
   --primary-dark: #1e3a8a;
   --primary-soft: rgba(30, 64, 175, 0.08);
@@ -823,7 +821,12 @@ onMounted(async () => {
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
   --transition: all 0.2s ease;
+}
+</style>
 
+<style lang="scss" scoped>
+/* ===== 设计令牌 ===== */
+.mirror-page {
   flex: 1;
   width: 100%;
   background: var(--bg-page);

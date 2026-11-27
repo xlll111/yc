@@ -50,6 +50,18 @@
 
       <!-- ===== 工具栏 ===== -->
       <section class="toolbar">
+        <!-- ===== 班级切换 ===== -->
+        <div class="class-select-wrap">
+          <span class="class-label">班级</span>
+          <select
+            class="class-select"
+            :value="currentClass"
+            :disabled="classLoading || !classOptions.length"
+            @change="handleClassChange($event.target.value)"
+          >
+            <option v-for="o in classOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+          </select>
+        </div>
         <div class="search-wrap">
           <svg
             class="search-icon"
@@ -492,6 +504,59 @@ const detailVisible = ref(false)
 const detailLoading = ref(false)
 const detail = ref(null)
 
+/* ---------------- 班级切换 ---------------- */
+const classInfo = ref(null)
+const classLoading = ref(false)
+// '' = 全部班级（仅 role=99 可选）；选择持久化，刷新后保持
+const currentClass = ref('')
+
+const canViewAll = computed(() => !!classInfo.value?.can_view_all)
+
+const classOptions = computed(() => {
+  if (canViewAll.value) {
+    const all = classInfo.value?.all_classes || []
+    return [{ value: '', label: '全部班级' }, ...all.map((c) => ({ value: c, label: c }))]
+  }
+  const mine = classInfo.value?.class_names || []
+  return mine.map((c) => ({ value: c, label: c }))
+})
+
+const loadClassInfo = async () => {
+  classLoading.value = true
+  try {
+    const res = await request.authget('/api/files/classes')
+    classInfo.value = res?.data ?? res
+    const saved = localStorage.getItem('shxzhy_drive_class') || ''
+    const valid =
+      (classInfo.value?.class_names || []).includes(saved) ||
+      (canViewAll.value && (classInfo.value?.all_classes || []).includes(saved))
+    if (valid) {
+      currentClass.value = saved
+    } else if (!canViewAll.value) {
+      currentClass.value = classInfo.value?.class_name || ''
+    }
+  } catch (e) {
+    // 403 = 未绑定慧云班级
+    classInfo.value = null
+    ElMessage.error(
+      e?.response?.status === 403 ? '未绑定慧云班级，无法查看云盘' : '班级信息加载失败'
+    )
+  } finally {
+    classLoading.value = false
+  }
+}
+
+const handleClassChange = (val) => {
+  if (val === currentClass.value) return
+  currentClass.value = val
+  localStorage.setItem('shxzhy_drive_class', val)
+  page.value = 1
+  treeData.value = null
+  expandedPaths.value = new Set()
+  fetchFiles()
+  loadTree()
+}
+
 /* ---------------- 计算属性 ---------------- */
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
@@ -547,7 +612,7 @@ const formatTime = (val) => {
   if (Number.isNaN(date.getTime())) return '—'
 
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(
-    date.getHours(),
+    date.getHours()
   )}:${pad2(date.getMinutes())}`
 }
 const formatSize = (bytes) => {
@@ -567,6 +632,7 @@ const fetchFiles = async () => {
   try {
     const res = await request.authget('/api/files', null, {
       params: {
+        class_name: currentClass.value || undefined,
         page: page.value,
         page_size: pageSize,
         name: keyword.value.trim() || undefined,
@@ -590,7 +656,10 @@ const loadTree = async () => {
   treeError.value = ''
   try {
     const res = await request.authget('/api/files/tree', null, {
-      params: { include_deleted: includeDeleted.value },
+      params: {
+        class_name: currentClass.value || undefined,
+        include_deleted: includeDeleted.value,
+      },
     })
     const data = res?.data ?? res
     treeData.value = data || { name: '', type: 'dir', path: '', children: [] }
@@ -720,7 +789,8 @@ watch(includeDeleted, () => {
   else fetchFiles()
 })
 
-onMounted(() => {
+onMounted(async () => {
+  await loadClassInfo()
   fetchFiles()
   loadTree()
   loadScanStatus()
@@ -756,13 +826,7 @@ onMounted(() => {
   width: 100%;
   background: var(--bg-page);
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 
 .container {
@@ -975,6 +1039,42 @@ onMounted(() => {
   flex: 1;
   min-width: 220px;
   max-width: 380px;
+}
+
+.class-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  .class-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .class-select {
+    box-sizing: border-box;
+    height: 40px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    outline: none;
+    cursor: pointer;
+    transition: var(--transition);
+
+    &:hover {
+      border-color: var(--primary);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
 }
 
 .search-icon {
@@ -1356,9 +1456,7 @@ onMounted(() => {
   border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    transform 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
   will-change: background-color;
 }
 
@@ -1455,9 +1553,7 @@ onMounted(() => {
   font-size: 11px;
   line-height: 18px;
   text-align: center;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tree-node.is-dir:hover .tree-count {
@@ -1485,9 +1581,7 @@ onMounted(() => {
 /* ===== 目录树过渡动画 ===== */
 .tree-enter-active,
 .tree-leave-active {
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .tree-enter-from,
@@ -1540,13 +1634,7 @@ onMounted(() => {
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   color: #374151;
   animation: slideUp 0.25s ease;
 }

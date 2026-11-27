@@ -514,12 +514,16 @@ const currentClass = ref('')
 
 const canViewAll = computed(() => !!classInfo.value?.can_view_all)
 
+/* 👇 新增：自然排序（两位数按数值排在个位数之后） */
+const classCollator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
+const sortClassNames = (list) => [...list].sort((a, b) => classCollator.compare(a, b))
+
 const classOptions = computed(() => {
   if (canViewAll.value) {
-    const all = classInfo.value?.all_classes || []
+    const all = sortClassNames(classInfo.value?.all_classes || []) // 👈 排序
     return [{ value: '', label: '全部班级' }, ...all.map((c) => ({ value: c, label: c }))]
   }
-  const mine = classInfo.value?.class_names || []
+  const mine = sortClassNames(classInfo.value?.class_names || []) // 👈 排序
   return mine.map((c) => ({ value: c, label: c }))
 })
 

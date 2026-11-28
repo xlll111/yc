@@ -1,0 +1,30 @@
+# ============================================================
+# Cloudflare Pages 安全响应头配置
+# 放置路径：public/_headers
+# ============================================================
+
+# ---------- 全局基础安全头（所有路径） ----------
+/*
+  # F1: 禁止任何来源嵌入页面
+  X-Frame-Options: DENY
+
+  # F4: HSTS — 强制 HTTPS，含子域名并预加载
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+
+  # F4: 收敛浏览器能力
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+  # F4: CSP — 基线策略（主 SPA 与静态资源）
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+  # 补充加固：内容类型嗅探防护（原报告已有，保留）
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+
+# ---------- /docs/ 路径的 CSP 覆盖（VitePress） ----------
+# VitePress 构建产物会生成内联脚本和内联样式，因此 script-src
+# 需要 'unsafe-inline'。Cloudflare Pages 中同一路径匹配多个规则时
+# 头部值会叠加/覆盖，此处重新声明完整 CSP 以放宽 script-src。
+/docs/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

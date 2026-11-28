@@ -514,16 +514,17 @@ const currentClass = ref('')
 
 const canViewAll = computed(() => !!classInfo.value?.can_view_all)
 
-/* 👇 新增：自然排序（两位数按数值排在个位数之后） */
-const classCollator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
-const sortClassNames = (list) => [...list].sort((a, b) => classCollator.compare(a, b))
+/* ---------------- 通用自然排序 ---------------- */
+const naturalCollator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
+const sortNaturally = (list) =>
+  [...list].sort((a, b) => naturalCollator.compare(String(a), String(b)))
 
 const classOptions = computed(() => {
   if (canViewAll.value) {
-    const all = sortClassNames(classInfo.value?.all_classes || []) // 👈 排序
+    const all = sortNaturally(classInfo.value?.all_classes || [])
     return [{ value: '', label: '全部班级' }, ...all.map((c) => ({ value: c, label: c }))]
   }
-  const mine = sortClassNames(classInfo.value?.class_names || []) // 👈 排序
+  const mine = sortNaturally(classInfo.value?.class_names || [])
   return mine.map((c) => ({ value: c, label: c }))
 })
 
@@ -589,7 +590,8 @@ const flatTree = computed(() => {
   const walk = (node, depth) => {
     const children = [...(node.children || [])].sort((a, b) => {
       if (a.type !== b.type) return a.type === 'dir' ? -1 : 1
-      return String(a.name).localeCompare(String(b.name), 'zh-CN')
+      // 👇 自然排序：数字按数值比较，中文按拼音
+      return naturalCollator.compare(String(a.name), String(b.name))
     })
 
     for (const child of children) {

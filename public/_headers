@@ -15,17 +15,18 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
   # F4: CSP — 基线策略（主 SPA 与静态资源）
-  # 已放行 class.xlll.dpdns.org（截图接口域名）
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  # img-src / connect-src 均已放行 class.xlll.dpdns.org（截图域名）
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://class.xlll.dpdns.org; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
-  # 补充加固：内容类型嗅探防护（原报告已有，保留）
+  # 补充加固：内容类型嗅探防护
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
 
 # ---------- /docs/ 路径的 CSP 覆盖（VitePress） ----------
 # VitePress 构建产物会生成内联脚本和内联样式，因此 script-src
-# 需要 'unsafe-inline'。Cloudflare Pages 中同一路径匹配多个规则时
-# 头部值会叠加/覆盖，此处重新声明完整 CSP 以放宽 script-src。
+# 需要 'unsafe-inline'。Cloudflare Pages 中同一路径匹配多条规则时，
+# 后匹配的 CSP 会覆盖前面的，此处重新声明完整 CSP。
+# 暂时不放行图片：img-src 不含 class.xlll.dpdns.org
 /docs/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

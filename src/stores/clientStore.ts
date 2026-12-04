@@ -68,7 +68,6 @@ export interface clientDnsUrlRecordRequest {
   pageSize: number
 }
 
-
 /** ---------- 应用列表查询 ---------- */
 export type AppQueryType = 'launchable' | 'running'
 export type AppQueryStatus = 'pending' | 'ready' | 'failed'
@@ -269,7 +268,7 @@ export const useClientStore = defineStore('client', () => {
     if (currentClientUuid.value !== null) {
       let newData = await clientApi.updateClientNetAllowedUntil(
         currentClientUuid.value,
-        netAllowedUntil,
+        netAllowedUntil
       )
       if (
         newData &&
@@ -289,7 +288,7 @@ export const useClientStore = defineStore('client', () => {
     if (currentClientUuid.value !== null) {
       try {
         const whiteList: clientWhiteListItem[] = await clientApi.getClientWhiteList(
-          currentClientUuid.value,
+          currentClientUuid.value
         )
         if (whiteList) {
           currentClientWhiteList.value = whiteList
@@ -366,7 +365,7 @@ export const useClientStore = defineStore('client', () => {
     if (currentClientUuid.value !== null) {
       try {
         const records: clientUDiskRecord[] = await clientApi.getUDiskRecords(
-          currentClientUuid.value,
+          currentClientUuid.value
         )
         if (records) {
           currentUDiskRecords.value = records
@@ -383,56 +382,41 @@ export const useClientStore = defineStore('client', () => {
     time: Date | [Date, Date],
     page: number = 1,
     pageSize: number = 100,
+    detection?: boolean // 新增
   ) => {
-    if (currentClientUuid.value === null) currentDNSUrlRecords.value = {}
-    else if (Array.isArray(time)) {
-      // const startTime = time[0].toISOString()
-      // const endTime = time[1].toISOString()
-      // const startDay = time[0].toLocaleDateString('en-CA')
-      // const endDay = time[1].toLocaleDateString('en-CA')
-      // const startDate = new Date(startDay)
-      // const endDate = new Date(endDay)
-      // const currentDate = new Date(startDate)
-      // while (currentDate <= endDate) {
-      //   const dateKey = currentDate.toISOString().split('T')[0]!
-      //   currentDNSUrlRecords.value[dateKey] = null
-      //   currentDate.setDate(currentDate.getDate() + 1)
-      // }
-      // try {
-      //   currentDNSUrlRecords.value = {}
-      //   const records = await clientApi.getDNSUrlRecords(
-      //     currentClientUuid.value,
-      //     startTime,
-      //     endTime,
-      //   )
-      //   if (records) {
-      //     currentDNSUrlRecords.value = records
-      //   }
-      // } catch (e) {
-      //   console.error('error fetching dns url records', e)
-      // }
+    if (currentClientUuid.value === null) {
+      currentDNSUrlRecords.value = {}
+      return []
+    } else if (Array.isArray(time)) {
+      // ...保持原有区间逻辑
+      return []
     } else {
       const isoTime = time.toISOString()
       const day = time.toLocaleDateString('en-CA')
       try {
-        // currentDNSUrlRecords.value[day] = null
-        if (!currentDNSUrlRecords.value[day] || !Array.isArray(currentDNSUrlRecords.value[day]))
+        // 关键：第一页或首次访问时重置当日缓存，
+        // 防止切换告警开关后新旧数据混在一起
+        if (page === 1 || !Array.isArray(currentDNSUrlRecords.value[day])) {
           currentDNSUrlRecords.value[day] = []
+        }
         const records = await clientApi.getDNSUrlRecords(
           currentClientUuid.value,
           isoTime,
           isoTime,
           page,
           pageSize,
+          detection // 透传
         )
         if (records) {
           currentDNSUrlRecords.value[day].push(...records)
         }
+        return records || [] // 关键：把本页记录返回给组件判断 hasMore
       } catch (e) {
         console.error('error fetching dns url records', e)
         currentDNSUrlRecords.value[day] = [
           { id: -1, url: 'error', time: 'error', detection: false },
         ]
+        return []
       }
     }
   }
@@ -468,8 +452,6 @@ export const useClientStore = defineStore('client', () => {
     // fetchClientSettings()
   }
 
-
-
   // 快捷指令
   const fetchQuickCommands = async () => {
     if (!currentClientUuid.value) {
@@ -491,16 +473,13 @@ export const useClientStore = defineStore('client', () => {
     await clientApi.cancelQuickCommand(currentClientUuid.value, commandId)
   }
 
-
   /* -------------------- 1. 请求应用列表 -------------------- */
   /**
    * 通知服务端向客户端下发查询指令，返回一次查询任务 ID。
    * 调用后需使用 pollAppListResult 轮询直至 status 非 pending。
    * @throws ClientApiError 参数缺失 / 服务端拒绝 / 客户端离线
    */
-  async function requestAppList(
-    type: AppQueryType
-  ): Promise<AppQueryResponse> {
+  async function requestAppList(type: AppQueryType): Promise<AppQueryResponse> {
     if (currentClientUuid.value === null) throw new ClientApiError(40001, '缺少 clientUUId')
     if (type !== 'launchable' && type !== 'running') {
       throw new ClientApiError(40001, 'type 非法')
@@ -513,9 +492,7 @@ export const useClientStore = defineStore('client', () => {
    * 按 requestId 查询异步任务结果，幂等，可重复调用直至 status 非 pending。
    * @throws ClientApiError requestId 失效 / 服务端异常
    */
-  async function pollAppListResult(
-    requestId: string
-  ): Promise<AppQueryResultResponse> {
+  async function pollAppListResult(requestId: string): Promise<AppQueryResultResponse> {
     if (currentClientUuid.value === null) throw new ClientApiError(40001, '缺少 clientUUId')
     return clientApi.pollAppListResult(currentClientUuid.value, requestId) // 轮询查询结果
   }
@@ -525,9 +502,7 @@ export const useClientStore = defineStore('client', () => {
    * 下发启动指令，服务端推送到客户端连接后立即返回，不等待执行结果。
    * @throws ClientApiError 参数缺失 / 客户端离线 / 服务端异常
    */
-  async function launchApp(
-    payload: AppLaunchRequest
-  ): Promise<AppLaunchResponse> {
+  async function launchApp(payload: AppLaunchRequest): Promise<AppLaunchResponse> {
     if (currentClientUuid.value === null) throw new ClientApiError(40001, '缺少 clientUUId')
     if (!payload.appId) throw new ClientApiError(40001, '缺少 appId')
     return clientApi.launchApp(currentClientUuid.value, payload) // 启动应用
@@ -553,18 +528,13 @@ export const useClientStore = defineStore('client', () => {
    * 失败抛错，成功返回服务端确认的转发条数。
    * @throws ClientApiError 参数缺失 / events 为空或超限 / 客户端离线 / 限速
    */
-  async function sendKeyEvents(
-    events: KeyEvent[],
-  ): Promise<KeyEventsResponse> {
+  async function sendKeyEvents(events: KeyEvent[]): Promise<KeyEventsResponse> {
     if (currentClientUuid.value === null) throw new ClientApiError(40001, '缺少 clientUUId')
     if (!Array.isArray(events) || events.length === 0) {
       throw new ClientApiError(40001, 'events 不能为空')
     }
     if (events.length > KEY_EVENTS_MAX) {
-      throw new ClientApiError(
-        40001,
-        `单次键击事件不能超过 ${KEY_EVENTS_MAX} 条`
-      )
+      throw new ClientApiError(40001, `单次键击事件不能超过 ${KEY_EVENTS_MAX} 条`)
     }
     return clientApi.sendKeyEvents(currentClientUuid.value, events) // 发送键击事件
   }
@@ -616,6 +586,6 @@ export const useClientStore = defineStore('client', () => {
     pollAppListResult,
     launchApp,
     killApp,
-    sendKeyEvents
+    sendKeyEvents,
   }
 })

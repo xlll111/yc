@@ -17,7 +17,7 @@ import type {
   AppKillRequest,
   AppKillResponse,
   KeyEvent,
-  KeyEventsResponse
+  KeyEventsResponse,
 } from '@/stores/clientStore'
 
 export const clientApi = {
@@ -43,7 +43,7 @@ export const clientApi = {
     return request.authpost(
       '/clients/update_client_net_allowed_until',
       { netAllowedUntil },
-      { params: { uuid } },
+      { params: { uuid } }
     )
   },
   getClientWhiteList(uuid: string): Promise<clientWhiteListItem[]> {
@@ -73,16 +73,17 @@ export const clientApi = {
     endTime: string,
     page: number,
     pageSize: number,
+    detection?: boolean
   ): Promise<clientDnsUrlRecord[]> {
     return request.authget('/clients/get_dns_url_records', null, {
-      params: { uuid, startTime, endTime, page, pageSize },
+      params: { uuid, startTime, endTime, page, pageSize, detection },
     })
   },
   getWeeklyClientReport(
     uuid: string,
     weekNum: number,
     token: string,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<any> {
     return request.get('/clients/get_weekly_client_report', null, {
       params: { uuid, weekNum },
@@ -116,5 +117,4 @@ export const clientApi = {
   sendKeyEvents(uuid: string, events: KeyEvent[]): Promise<KeyEventsResponse> {
     return request.authpost(`/clients/key/events`, { events }, { params: { uuid } })
   },
-
 }

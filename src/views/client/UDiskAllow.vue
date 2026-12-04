@@ -398,9 +398,7 @@ onMounted(() => {
   cursor: pointer;
   padding: 8px 16px;
   border-radius: 9999px;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .back-button:hover {
@@ -733,10 +731,7 @@ onMounted(() => {
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   border: 1px solid transparent;
   white-space: nowrap;
 }
@@ -825,6 +820,7 @@ onMounted(() => {
 
 .card-usb-id {
   font-family: 'SF Mono', 'Monaco', 'Cascadia Code', monospace;
+  max-width: 40vw;
   font-size: 0.8rem;
   color: #6b7280;
   overflow: hidden;

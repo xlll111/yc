@@ -213,7 +213,7 @@ const alertOnly = ref(false)
 const loading = ref(false)
 const loadingMore = ref(false)
 const currentPage = ref(1)
-const pageSize = 99999
+const pageSize = 50
 const listContainer = ref(null)
 const hasMore = ref(true)
 const fetchError = ref(null)
@@ -314,26 +314,21 @@ const fetchDnsUrlRecords = async (isLoadMore = false) => {
   try {
     const page = isLoadMore ? currentPage.value + 1 : 1
 
-    await clientStore.fetchDNSUrlRecords(selectedDate.value, page, pageSize)
+    // 关键①：告警模式下让后端只返回告警记录
+    const detection = alertOnly.value ? true : undefined
 
-    if (isLoadMore) {
-      currentPage.value++
-    }
+    const records = await clientStore.fetchDNSUrlRecords(
+      selectedDate.value,
+      page,
+      pageSize,
+      detection
+    )
 
-    // 检查是否还有更多数据
-    // 如果返回的记录数少于 pageSize，说明没有更多数据了
-    const dayKey = selectedDate.value.toLocaleDateString('en-CA')
-    const dayRecords = storeRecords.value[dayKey]
-    if (dayRecords && Array.isArray(dayRecords)) {
-      // 计算当前日期的总记录数
-      const totalRecordsForDay = allRecords.value.filter((r) => {
-        return new Date(r.time).toLocaleDateString('en-CA') === dayKey
-      }).length
+    if (isLoadMore) currentPage.value++
 
-      hasMore.value = totalRecordsForDay >= currentPage.value * pageSize
-    } else {
-      hasMore.value = false
-    }
+    // 关键②：用"本页返回条数是否满页"判断是否还有更多，
+    // 不再依赖全量记录数统计（那种统计在告警模式下本身就是错的）
+    hasMore.value = Array.isArray(records) && records.length >= pageSize
   } catch (error) {
     console.error('获取DNS记录失败:', error)
     fetchError.value = error
@@ -355,6 +350,8 @@ const onDateChange = () => {
 // 告警过滤切换
 const filterAlerts = () => {
   currentPage.value = 1
+  hasMore.value = true
+  fetchDnsUrlRecords(false) // 关键③：切换过滤条件后重新从第 1 页拉取
   nextTick(() => {
     if (listContainer.value) listContainer.value.scrollTop = 0
   })
@@ -492,7 +489,7 @@ watch(
     if (newUuid) {
       fetchDnsUrlRecords(false)
     }
-  },
+  }
 )
 
 // 初始化
@@ -573,9 +570,7 @@ onUnmounted(() => {
   cursor: pointer;
   padding: 8px 16px;
   border-radius: 9999px;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .back-button:hover {

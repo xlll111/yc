@@ -25,8 +25,9 @@
 
 # ---------- /docs/ 路径的 CSP 覆盖（VitePress） ----------
 # VitePress 构建产物会生成内联脚本和内联样式，因此 script-src
-# 需要 'unsafe-inline'。Cloudflare Pages 中同一路径匹配多条规则时，
-# 后匹配的 CSP 会覆盖前面的，此处重新声明完整 CSP。
+# 需要 'unsafe-inline'。Cloudflare Pages 中匹配多条规则时头部默认
+# 会合并，因此必须先用 ! 分离掉全局规则设置的 CSP，再重新声明完整策略。
 # 暂时不放行图片：img-src 不含 class.xlll.dpdns.org
 /docs/*
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

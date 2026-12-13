@@ -16,7 +16,8 @@
 
   # F4: CSP — 基线策略（主 SPA 与静态资源）
   # img-src / connect-src 均已放行 class.xlll.dpdns.org（截图域名）
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://class.xlll.dpdns.org; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  # script-src 放行 Cloudflare Web Analytics beacon
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://class.xlll.dpdns.org; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
   # 补充加固：内容类型嗅探防护
   X-Content-Type-Options: nosniff
@@ -28,6 +29,7 @@
 # 需要 'unsafe-inline'。Cloudflare Pages 中匹配多条规则时头部默认
 # 会合并，因此必须先用 ! 分离掉全局规则设置的 CSP，再重新声明完整策略。
 # 暂时不放行图片：img-src 不含 class.xlll.dpdns.org
+# script-src 同样放行 Cloudflare Web Analytics beacon
 /docs/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

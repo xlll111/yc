@@ -264,16 +264,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* 全局变量定义 */
+/* 组件专属变量（通用令牌由 src/styles/tokens.css 统一管理） */
 .root {
-  --primary: #1e40af;
-  --text-color: #374151;
-  --border-color: #e5e7eb;
-  --card-radius: 8px;
-  --btn-radius: 9999px;
-  --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.08);
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --transition: 0.2s ease;
 }
 .settings-container {
   max-width: 1200px;

@@ -241,38 +241,9 @@ onUnmounted(() => {
   // 当前无定时器或全局监听，保留以备扩展
 })
 </script>
-<style>
-:root {
-  --primary: #1e40af;
-  --primary-hover: #1e3a8a;
-  --text-primary: #374151;
-  --text-secondary: #6b7280;
-  --border-color: #e5e7eb;
-  --bg-page: #f9fafb;
-  --bg-card: #ffffff;
-  --radius-card: 8px;
-  --radius-btn: 9999px;
-  --shadow-base: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --transition: all 0.2s ease;
-}
-</style>
 <style scoped>
-/* ========== CSS 变量（优先使用，若全局已有可覆盖） ========== */
+/* ========== CSS 变量由全局 src/styles/tokens.css 统一管理 ========== */
 .quick-command-page {
-  /* --primary: #1e40af;
-  --primary-hover: #1e3a8a;
-  --text-primary: #374151;
-  --text-secondary: #6b7280;
-  --border-color: #e5e7eb;
-  --bg-page: #f9fafb;
-  --bg-card: #ffffff;
-  --radius-card: 8px;
-  --radius-btn: 9999px;
-  --shadow-base: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --transition: all 0.2s ease; */
-
   width: 100%;
   min-height: 100%;
   background: var(--bg-page);
@@ -355,7 +326,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .command-card:hover {
@@ -430,7 +401,7 @@ onUnmounted(() => {
   font-weight: 500;
   cursor: pointer;
   border: none;
-  transition: var(--transition);
+  transition: all var(--transition);
   font-family: inherit;
   line-height: 1;
   min-height: 40px;

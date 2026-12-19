@@ -679,17 +679,10 @@ span,
 button {
   user-select: none;
 }
-/* 设计变量 */
+/* 组件专属变量（通用令牌由 src/styles/tokens.css 统一管理） */
 .date-picker-wrapper {
-  --primary: #1e40af;
   --primary-light: #1e40af1f;
   --secondary: #f59e0b;
-  --text: #374151;
-  --border: #e5e7eb;
-  --radius-btn: 9999px;
-  --radius-card: 8px;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --transition: 0.2s ease;
 }
 
 .date-picker-wrapper {

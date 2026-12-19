@@ -219,19 +219,7 @@ function handlePrint() {
 </template>
 
 <style lang="scss">
-:root {
-  --wr-bg: #f4f6fa;
-  --wr-card: #ffffff;
-  --wr-border: #e6eaf2;
-  --wr-text: #1c2333;
-  --wr-text-sub: #6b7385;
-  --wr-brand: #2f5cd8;
-  --wr-brand-soft: #eaf0fd;
-  --wr-ok: #2e9e6b;
-  --wr-risk: #d64545;
-  --wr-warn: #d9822b;
-  --wr-radius: 12px;
-}
+/* --wr-* 令牌由全局 src/styles/tokens.css 统一管理 */
 
 body {
   background: var(--wr-bg);

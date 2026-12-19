@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import './styles/tokens.css' // 全局 CSS 设计令牌
 import './styles/tailwind.css' // Tailwind 的样式
 import App from './App.vue'
 import router from './router'

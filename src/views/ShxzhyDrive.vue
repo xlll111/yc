@@ -804,34 +804,8 @@ onMounted(async () => {
   loadScanStatus()
 })
 </script>
-<style>
-:root {
-  --primary: #1e40af;
-  --primary-dark: #1e3a8a;
-  --primary-soft: rgba(30, 64, 175, 0.08);
-  --text: #374151;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
-  --border: #e5e7eb;
-  --border-light: #f3f4f6;
-  --bg-page: #f9fafb;
-  --bg-card: #ffffff;
-  --success: #22c55e;
-  --success-bg: #dcfce7;
-  --success-text: #166534;
-  --danger: #ef4444;
-  --danger-bg: #fef2f2;
-  --danger-text: #b91c1c;
-  --radius-card: 8px;
-  --radius-btn: 9999px;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --transition: all 0.2s ease;
-}
-</style>
-
 <style lang="scss" scoped>
-/* ===== 设计令牌 ===== */
+/* ===== 设计令牌：由全局 src/styles/tokens.css 统一管理 ===== */
 .mirror-page {
   flex: 1;
   width: 100%;
@@ -884,7 +858,7 @@ onMounted(async () => {
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .btn:disabled {
@@ -1075,7 +1049,7 @@ onMounted(async () => {
     border-radius: var(--radius-card);
     outline: none;
     cursor: pointer;
-    transition: var(--transition);
+    transition: all var(--transition);
 
     &:hover {
       border-color: var(--primary);
@@ -1110,7 +1084,7 @@ onMounted(async () => {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   outline: none;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .search-input::placeholder {
@@ -1139,7 +1113,7 @@ onMounted(async () => {
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .search-clear:hover {
@@ -1175,7 +1149,7 @@ onMounted(async () => {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .seg-btn:hover {
@@ -1270,7 +1244,7 @@ onMounted(async () => {
 
 .table-row {
   border-bottom: 1px solid var(--border-light);
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .table-row:last-child {
@@ -1429,7 +1403,7 @@ onMounted(async () => {
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .page-btn:not(:disabled):hover {
@@ -1624,20 +1598,6 @@ onMounted(async () => {
 }
 
 .modal-card {
-  --primary: #1e40af;
-  --primary-dark: #1e3a8a;
-  --primary-soft: rgba(30, 64, 175, 0.08);
-  --text: #374151;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
-  --border: #e5e7eb;
-  --border-light: #f3f4f6;
-  --bg-page: #f9fafb;
-  --radius-card: 8px;
-  --radius-btn: 9999px;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --transition: all 0.2s ease;
-
   box-sizing: border-box;
   width: 100%;
   max-width: 440px;
@@ -1677,7 +1637,7 @@ onMounted(async () => {
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all var(--transition);
 }
 
 .modal-close:hover {

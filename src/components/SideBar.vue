@@ -291,15 +291,8 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* CSS 变量定义 */
+/* 组件专属变量（通用令牌由 src/styles/tokens.css 统一管理） */
 .vitepress-sidebar {
-  --primary: #1e40af;
-  --text: #374151;
-  --border: #e5e7eb;
-  --card-radius: 8px;
-  --btn-radius: 9999px;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --transition: 0.2s ease;
   --sidebar-width: 280px;
 }
 

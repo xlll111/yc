@@ -638,33 +638,8 @@ onUnmounted(() => {
 })
 </script>
 
-<style>
-:root {
-  --primary: #1e40af;
-  --primary-hover: #1e3a8a;
-  --primary-soft: rgba(30, 64, 175, 0.08);
-  --text: #374151;
-  --text-secondary: #6b7280;
-  --text-light: #9ca3af;
-  --border: #e5e7eb;
-  --border-light: #f3f4f6;
-  --bg-page: #f9fafb;
-  --bg-card: #ffffff;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --danger-text: #b91c1c;
-  --radius-card: 8px;
-  --radius-btn: 9999px;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.1);
-  --shadow-primary: 0 4px 12px rgba(30, 64, 175, 0.25);
-  --transition: 0.2s ease;
-}
-</style>
 <style scoped>
-/* ---------- CSS 变量 ---------- */
+/* ---------- CSS 变量由全局 src/styles/tokens.css 统一管理 ---------- */
 .realtime-page {
   flex: 1;
   width: 100%;

@@ -306,33 +306,13 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* CSS 变量（沿 DOM 继承供子组件消费） */
+/* 组件专属变量（通用令牌及 --c-* / --r-* / --sh-* 别名由 src/styles/tokens.css 统一管理） */
 .cloud-page {
-  --c-primary: #1e40af;
-  --c-primary-deep: #1e3a8a;
-  --c-primary-soft: rgba(30, 64, 175, 0.08);
-  --c-text: #374151;
-  --c-text-sub: #6b7280;
-  --c-text-weak: #9ca3af;
-  --c-border: #e5e7eb;
-  --c-border-soft: #f3f4f6;
-  --c-bg: #f9fafb;
-  --c-card: #ffffff;
   --c-hover: #fafbfc;
-  --c-success-bg: #dcfce7;
-  --c-success-text: #166534;
-  --c-danger: #ef4444;
-  --c-danger-bg: #fef2f2;
-  --c-danger-text: #b91c1c;
   --c-warn-bg: #fef3c7;
   --c-warn-text: #92400e;
-  --r-card: 8px;
-  --r-pill: 9999px;
   --r-ic: 6px;
   --r-thumb: 16px;
-  --sh-card: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --sh-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --sh-pop: 0 8px 24px rgba(0, 0, 0, 0.1);
 
   flex: 1;
   width: 100%;

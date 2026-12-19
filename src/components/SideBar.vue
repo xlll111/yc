@@ -144,6 +144,12 @@ const menuItems = ref([
     text: '全局设置',
     link: '/global_settings',
   },
+  {
+    id: 'global_weekly_report',
+    type: 'link',
+    text: '周报',
+    link: '/global_settings/weekly_report',
+  },
   // {
   //   id: '',
   //   type: '',

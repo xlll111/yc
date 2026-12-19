@@ -27,6 +27,7 @@ const QuickCommand = () => import('@/views/client/QuickCommand.vue')
 const RealtimeControl = () => import('@/views/client/RealtimeControl.vue')
 
 const WeeklyClientReport = () => import('@/views/weekly-report/index.vue')
+const GlobalWeeklyReport = () => import('@/views/weekly-report-console/WeeklyReportPanel.vue')
 
 const ShxzhyDrive = () => import('@/views/ShxzhyDrive.vue')
 
@@ -150,6 +151,14 @@ const router = createRouter({
           path: 'global_settings',
           name: 'GlobalSetting',
           component: GlobalSetting,
+        },
+        {
+          path: 'global_settings/weekly_report',
+          name: 'GlobalWeeklyReport',
+          component: GlobalWeeklyReport,
+          meta: {
+            title: '周报',
+          },
         },
         {
           path: ':pathMatch(.*)*',

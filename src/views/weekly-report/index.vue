@@ -7,7 +7,7 @@
     （min-[1200px]: 为 Tailwind 3.2+ 任意断点变体；低版本可改用 xl: 或扩展 screens）
 -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import ReportHeader from './components/ReportHeader.vue'
 import KpiCards from './components/KpiCards.vue'
@@ -26,6 +26,16 @@ const props = defineProps({
   token: { type: [String], default: '' },
 })
 const route = useRoute()
+
+// 只有独立访问 /weekly_report（WeeklyClientReport 路由）时才给 body 加 wr-standalone 标记，
+// 用于隐藏全局顶栏并应用周报专属背景；控制台内嵌（GlobalWeeklyReport 路由）不加标记。
+const isStandalonePage = computed(() => route.name === 'WeeklyClientReport')
+onMounted(() => {
+  document.body.classList.toggle('wr-standalone', isStandalonePage.value)
+})
+onBeforeUnmount(() => {
+  document.body.classList.remove('wr-standalone')
+})
 
 // 统一取一个值：优先 props，其次 query
 const finalUUID = computed(() => props.uuid || String(route.query.uuid ?? ''))
@@ -221,11 +231,12 @@ function handlePrint() {
 <style lang="scss">
 /* --wr-* 令牌由全局 src/styles/tokens.css 统一管理 */
 
-body {
+/* 仅独立周报页（body.wr-standalone）生效，避免全局样式外泄到控制台及其他页面 */
+body.wr-standalone {
   background: var(--wr-bg);
 }
 
-#top-bar {
+body.wr-standalone #top-bar {
   display: none;
 }
 

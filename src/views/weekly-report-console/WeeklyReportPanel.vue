@@ -69,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import dayjs, { type Dayjs } from 'dayjs'
 import WeeklyReport from '@/views/weekly-report/index.vue'
 import { useClientStore, type clientInfo } from '@/stores/clientStore'
@@ -131,13 +131,7 @@ async function loadClients() {
 }
 
 onMounted(() => {
-  // 宿主标记：用于隔离 WeeklyReport 自带全局样式的影响范围
-  document.body.classList.add('wr-console-host')
   loadClients()
-})
-
-onBeforeUnmount(() => {
-  document.body.classList.remove('wr-console-host')
 })
 </script>
 
@@ -278,19 +272,5 @@ onBeforeUnmount(() => {
     width: 100%;
     max-width: none;
   }
-}
-</style>
-
-<!--
-  非 scoped 兜底：WeeklyReport 自带全局样式 body { background } 与 #top-bar { display: none }，
-  且 CSS 加载后会一直保留在页面中。这里仅在「非周报面板」路由下恢复控制台默认外观。
--->
-<style>
-body:not(.wr-console-host) {
-  background: #f9fafb;
-}
-
-body:not(.wr-console-host) #top-bar {
-  display: block;
 }
 </style>

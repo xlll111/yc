@@ -2,8 +2,7 @@
  * 全局 CSS 设计令牌（唯一管理入口）
  *
  * 1. 基础令牌：全项目统一使用，组件内不再重复定义 :root
- * 2. 兼容别名：保留组件内既有变量名，指向基础令牌，后续可平滑改为统一命名
- * 3. 页面命名空间：weekly-report 的 --wr-* 由页面及子组件共用，也集中在此管理
+ * 2. 页面命名空间：weekly-report 的 --wr-* 由页面及子组件共用，也集中在此管理
  */
 :root {
   /* ========== 主色 ========== */
@@ -46,49 +45,6 @@
 
   /* ========== 过渡 ========== */
   --transition: 0.2s ease;
-}
-
-/* ============================================================
- * 兼容别名（第一步：不修改组件内的 var() 用法，仅统一到基础令牌）
- * ============================================================ */
-:root {
-  --primary-dark: var(--primary-hover);
-
-  --text-primary: var(--text);
-  --text-color: var(--text);
-  --text-light: var(--text-muted);
-
-  --border-color: var(--border);
-
-  --card-radius: var(--radius-card);
-  --btn-radius: var(--radius-btn);
-
-  --shadow: var(--shadow-sm);
-  --shadow-base: var(--shadow-sm);
-  --shadow-light: var(--shadow-sm);
-  --shadow-hover: var(--shadow-md);
-
-  /* CloudPage 命名空间别名 */
-  --c-primary: var(--primary);
-  --c-primary-deep: var(--primary-hover);
-  --c-primary-soft: var(--primary-soft);
-  --c-text: var(--text);
-  --c-text-sub: var(--text-secondary);
-  --c-text-weak: var(--text-muted);
-  --c-border: var(--border);
-  --c-border-soft: var(--border-light);
-  --c-bg: var(--bg-page);
-  --c-card: var(--bg-card);
-  --c-success-bg: var(--success-bg);
-  --c-success-text: var(--success-text);
-  --c-danger: var(--danger);
-  --c-danger-bg: var(--danger-bg);
-  --c-danger-text: var(--danger-text);
-  --r-card: var(--radius-card);
-  --r-pill: var(--radius-btn);
-  --sh-card: var(--shadow-sm);
-  --sh-hover: var(--shadow-md);
-  --sh-pop: var(--shadow-float);
 }
 
 /* ============================================================

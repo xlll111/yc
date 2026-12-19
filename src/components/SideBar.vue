@@ -316,7 +316,7 @@ onUnmounted(() => {
   flex-direction: column;
   overflow-y: auto;
   transition: all var(--transition);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   z-index: 100;
 }
 
@@ -358,7 +358,7 @@ onUnmounted(() => {
   cursor: pointer;
   color: var(--text);
   padding: 8px;
-  border-radius: var(--btn-radius);
+  border-radius: var(--radius-btn);
   transition: background var(--transition);
 }
 
@@ -418,7 +418,7 @@ onUnmounted(() => {
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--text);
-  border-radius: var(--card-radius);
+  border-radius: var(--radius-card);
   cursor: pointer;
   transition: all var(--transition);
   position: relative;
@@ -469,7 +469,7 @@ onUnmounted(() => {
   z-index: 99;
   width: 48px;
   height: 48px;
-  border-radius: var(--btn-radius);
+  border-radius: var(--radius-btn);
   background: var(--primary);
   border: none;
   color: white;
@@ -477,7 +477,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   transition: all var(--transition);
 }
 

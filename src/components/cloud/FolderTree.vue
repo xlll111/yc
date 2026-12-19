@@ -186,10 +186,10 @@ function onRowClick(row: TreeRow) {
 
 <style scoped>
 .folder-tree {
-  background: var(--c-card, #ffffff);
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  box-shadow: var(--sh-card, 0 2px 8px rgba(0, 0, 0, 0.08));
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
   padding: 8px 12px;
   width: 100%;
   max-width: 100%;
@@ -206,7 +206,7 @@ function onRowClick(row: TreeRow) {
   align-items: center;
   gap: 8px;
   padding: 8px 12px 8px 0;
-  border-radius: var(--r-card, 8px);
+  border-radius: var(--radius-card, 8px);
   transition: background 0.2s ease;
 
   width: 100%;
@@ -239,13 +239,13 @@ function onRowClick(row: TreeRow) {
   border: none;
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .chevron:hover {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text, #374151);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text, #374151);
 }
 .chevron svg {
   width: 16px;
@@ -271,13 +271,13 @@ function onRowClick(row: TreeRow) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
 }
 .tree-name.link {
   cursor: pointer;
 }
 .tree-name.link:hover {
-  color: var(--c-primary, #1e40af);
+  color: var(--primary, #1e40af);
 }
 
 /* 气泡本体：只在有 data-fullname 时渲染（文件） */
@@ -333,7 +333,7 @@ function onRowClick(row: TreeRow) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
   text-align: right;
 }
 .tree-acts {
@@ -352,7 +352,7 @@ function onRowClick(row: TreeRow) {
   border: 1px solid transparent;
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -361,8 +361,8 @@ function onRowClick(row: TreeRow) {
   height: 17px;
 }
 .icon-btn:hover:not(:disabled) {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-primary, #1e40af);
+  background: var(--border-light, #f3f4f6);
+  color: var(--primary, #1e40af);
 }
 .icon-btn:disabled {
   opacity: 0.6;
@@ -372,7 +372,7 @@ function onRowClick(row: TreeRow) {
 .tree-hint {
   margin: 8px 12px;
   font-size: 13px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 
 /* ===== 展开/收起过渡动画 ===== */

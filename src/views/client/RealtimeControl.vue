@@ -836,13 +836,13 @@ onUnmounted(() => {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   padding: 20px 24px 24px;
   transition: all var(--transition);
 }
 
 .card:hover {
-  box-shadow: var(--shadow-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .card-head {
@@ -876,7 +876,7 @@ onUnmounted(() => {
 
 .key-tip {
   font-size: 12px;
-  color: var(--text-light);
+  color: var(--text-muted);
 }
 
 .sub-title {
@@ -890,7 +890,7 @@ onUnmounted(() => {
   margin-left: 8px;
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-light);
+  color: var(--text-muted);
 }
 
 /* ---------- 应用列表 ---------- */
@@ -926,7 +926,7 @@ onUnmounted(() => {
   height: 32px;
   border-radius: 6px;
   background: var(--border-light);
-  color: var(--text-light);
+  color: var(--text-muted);
   overflow: hidden;
 }
 
@@ -958,7 +958,7 @@ onUnmounted(() => {
 .app-path {
   margin-top: 2px;
   font-size: 12px;
-  color: var(--text-light);
+  color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1114,7 +1114,7 @@ onUnmounted(() => {
   border-radius: 6px;
   background: var(--border-light);
   font-size: 12px;
-  color: var(--text-light);
+  color: var(--text-muted);
   word-break: break-all;
 }
 

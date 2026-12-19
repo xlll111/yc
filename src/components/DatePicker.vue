@@ -763,7 +763,7 @@ button {
   background: white;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   padding: 16px;
   z-index: 20;
   width: 100%;

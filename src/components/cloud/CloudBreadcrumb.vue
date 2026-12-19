@@ -60,13 +60,13 @@ defineEmits<{ (e: 'navigate', index: number): void }>()
   border-radius: 9999px;
   background: transparent;
   font-size: 13px;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 button.bc-item:hover {
-  background: var(--c-primary-soft, rgba(30, 64, 175, 0.08));
-  color: var(--c-primary, #1e40af);
+  background: var(--primary-soft, rgba(30, 64, 175, 0.08));
+  color: var(--primary, #1e40af);
 }
 .bc-item svg {
   width: 15px;
@@ -83,17 +83,17 @@ button.bc-item:hover {
   padding: 4px 12px;
   cursor: default;
   font-weight: 500;
-  color: var(--c-text, #374151);
-  background: var(--c-border-soft, #f3f4f6);
+  color: var(--text, #374151);
+  background: var(--border-light, #f3f4f6);
   border-radius: 9999px;
 }
 .bc-sep {
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
   font-size: 12px;
 }
 .bc-ellipsis {
   display: none;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
   font-size: 12px;
   white-space: nowrap;
 }

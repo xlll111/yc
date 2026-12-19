@@ -305,7 +305,7 @@ onUnmounted(() => {
 .category-title {
   font-size: 20px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--text);
   margin: 0;
 }
 
@@ -319,9 +319,9 @@ onUnmounted(() => {
 /* ========== 指令卡片 ========== */
 .command-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-base);
+  box-shadow: var(--shadow-sm);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -331,7 +331,7 @@ onUnmounted(() => {
 
 .command-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .command-card--loading {
@@ -368,7 +368,7 @@ onUnmounted(() => {
 .command-card__name {
   font-size: 16px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--text);
   margin: 0 0 4px;
 }
 
@@ -434,8 +434,8 @@ onUnmounted(() => {
 /* 次要按钮 */
 .btn--secondary {
   background: #fff;
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .btn--secondary:hover:not(:disabled) {

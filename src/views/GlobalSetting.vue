@@ -292,9 +292,9 @@ onMounted(async () => {
 } /* 卡片样式 */
 .setting-card {
   background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--card-radius);
-  box-shadow: var(--shadow-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
   transition: box-shadow var(--transition);
   overflow: hidden;
 }
@@ -377,7 +377,7 @@ onMounted(async () => {
   color: white;
   border: none;
   padding: 12px 32px;
-  border-radius: var(--btn-radius);
+  border-radius: var(--radius-btn);
   font-size: 0.95rem;
   font-weight: 500;
   font-family: var(--font-family);
@@ -594,7 +594,7 @@ onMounted(async () => {
   align-items: center;
   height: auto;
   padding: 8px 10px;
-  border-radius: var(--card-radius);
+  border-radius: var(--radius-card);
   border: 1px solid transparent;
   background: #ffffff;
   transition:

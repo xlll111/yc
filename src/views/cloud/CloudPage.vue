@@ -306,7 +306,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* 组件专属变量（通用令牌及 --c-* / --r-* / --sh-* 别名由 src/styles/tokens.css 统一管理） */
+/* 组件专属变量（通用令牌由 src/styles/tokens.css 统一管理） */
 .cloud-page {
   --c-hover: #fafbfc;
   --c-warn-bg: #fef3c7;
@@ -316,7 +316,7 @@ onUnmounted(() => {
 
   flex: 1;
   width: 100%;
-  background: var(--c-bg);
+  background: var(--bg-page);
 }
 
 /* 容器 */
@@ -342,12 +342,12 @@ onUnmounted(() => {
   font-size: 30px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--c-primary);
+  color: var(--primary);
 }
 .page-sub {
   margin: 0;
   font-size: 13px;
-  color: var(--c-text-sub);
+  color: var(--text-secondary);
 }
 .head-actions {
   display: flex;
@@ -363,8 +363,8 @@ onUnmounted(() => {
   gap: 8px;
   padding: 10px 30px;
   border: none;
-  border-radius: var(--r-pill);
-  background: var(--c-primary);
+  border-radius: var(--radius-btn);
+  background: var(--primary);
   color: #fff;
   font-size: 15px;
   font-weight: 500;
@@ -376,7 +376,7 @@ onUnmounted(() => {
   height: 18px;
 }
 .primary-btn:hover:not(.disabled) {
-  background: var(--c-primary-deep);
+  background: var(--primary-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
 }
@@ -398,10 +398,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   padding: 10px 26px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-pill);
-  background: var(--c-card);
-  color: var(--c-text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--bg-card);
+  color: var(--text);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -411,8 +411,8 @@ onUnmounted(() => {
   height: 18px;
 }
 .secondary-btn:hover {
-  background: var(--c-bg);
-  border-color: var(--c-text-weak);
+  background: var(--bg-page);
+  border-color: var(--text-muted);
 }
 
 /* 拖拽遮罩 */
@@ -430,9 +430,9 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  border: 2px dashed var(--c-primary);
+  border: 2px dashed var(--primary);
   border-radius: var(--r-thumb);
-  color: var(--c-primary);
+  color: var(--primary);
 }
 .drop-inner svg {
   width: 48px;

@@ -50,8 +50,8 @@ defineEmits<{ (e: 'close'): void }>()
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--c-card, #ffffff);
-  border-radius: var(--r-card, 8px);
+  background: var(--bg-card, #ffffff);
+  border-radius: var(--radius-card, 8px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
   max-height: calc(100vh - 48px);
   overflow: hidden;
@@ -68,7 +68,7 @@ defineEmits<{ (e: 'close'): void }>()
   margin: 0;
   font-size: 18px;
   font-weight: 500;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
 }
 .modal-body {
   padding: 12px 24px;
@@ -80,7 +80,7 @@ defineEmits<{ (e: 'close'): void }>()
   justify-content: flex-end;
   gap: 12px;
   padding: 16px 24px 20px;
-  border-top: 1px solid var(--c-border-soft, #f3f4f6);
+  border-top: 1px solid var(--border-light, #f3f4f6);
 }
 
 /* 图标按钮（关闭） */
@@ -95,7 +95,7 @@ defineEmits<{ (e: 'close'): void }>()
   border: 1px solid transparent;
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -104,8 +104,8 @@ defineEmits<{ (e: 'close'): void }>()
   height: 18px;
 }
 .icon-btn:hover {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text, #374151);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text, #374151);
 }
 
 /* 动画 */

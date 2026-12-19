@@ -120,10 +120,10 @@ const emptyRow = computed(() => props.folders.length === 0 && props.files.length
 
 <style scoped>
 .file-table {
-  background: var(--c-card, #ffffff);
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  box-shadow: var(--sh-card, 0 2px 8px rgba(0, 0, 0, 0.08));
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
   /* 注意：这里不再用 overflow: hidden，否则 tooltip 会被裁掉 */
 }
 
@@ -138,31 +138,31 @@ thead th {
   text-align: left;
   font-size: 12px;
   font-weight: 500;
-  color: var(--c-text-sub, #6b7280);
-  background: var(--c-bg, #f9fafb);
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+  color: var(--text-secondary, #6b7280);
+  background: var(--bg-page, #f9fafb);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
   white-space: nowrap;
 }
 
 /* 用子元素裁圆角，替代 .file-table 的 overflow: hidden */
 thead th:first-child {
-  border-top-left-radius: var(--r-card, 8px);
+  border-top-left-radius: var(--radius-card, 8px);
 }
 thead th:last-child {
-  border-top-right-radius: var(--r-card, 8px);
+  border-top-right-radius: var(--radius-card, 8px);
 }
 tbody tr:last-child td:first-child {
-  border-bottom-left-radius: var(--r-card, 8px);
+  border-bottom-left-radius: var(--radius-card, 8px);
 }
 tbody tr:last-child td:last-child {
-  border-bottom-right-radius: var(--r-card, 8px);
+  border-bottom-right-radius: var(--radius-card, 8px);
 }
 
 tbody td {
   padding: 12px 16px;
   font-size: 14px;
-  color: var(--c-text, #374151);
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+  color: var(--text, #374151);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
 }
 tbody tr:last-child td {
   border-bottom: none;
@@ -266,13 +266,13 @@ button.name {
   transition: all 0.2s ease;
 }
 button.name:hover {
-  color: var(--c-primary, #1e40af);
-  background: var(--c-primary-soft, rgba(30, 64, 175, 0.08));
+  color: var(--primary, #1e40af);
+  background: var(--primary-soft, rgba(30, 64, 175, 0.08));
 }
 
 .cell-plain {
   white-space: nowrap;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
 }
 .cell-acts {
   white-space: nowrap;
@@ -290,7 +290,7 @@ button.name:hover {
   border: 1px solid transparent;
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -299,8 +299,8 @@ button.name:hover {
   height: 18px;
 }
 .icon-btn:hover:not(:disabled) {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-primary, #1e40af);
+  background: var(--border-light, #f3f4f6);
+  color: var(--primary, #1e40af);
 }
 .icon-btn:disabled {
   opacity: 0.6;
@@ -321,7 +321,7 @@ button.name:hover {
   }
   tbody tr.row {
     padding: 12px 16px;
-    border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+    border-bottom: 1px solid var(--border-light, #f3f4f6);
   }
   tbody tr.row:hover {
     background: transparent;
@@ -337,7 +337,7 @@ button.name:hover {
     left: 0;
     top: 6px;
     font-size: 12px;
-    color: var(--c-text-sub, #6b7280);
+    color: var(--text-secondary, #6b7280);
   }
   .cell-name {
     padding-left: 84px;

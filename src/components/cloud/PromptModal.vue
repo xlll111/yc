@@ -84,28 +84,28 @@ function onConfirm() {
 }
 .field-label {
   font-size: 13px;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
 }
 .field input {
   padding: 10px 14px;
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
   font-size: 15px;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   outline: none;
   transition: all 0.2s ease;
 }
 .field input:focus {
-  border-color: var(--c-primary, #1e40af);
+  border-color: var(--primary, #1e40af);
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
 }
 .field input.error {
-  border-color: var(--c-danger, #ef4444);
+  border-color: var(--danger, #ef4444);
 }
 .field-error {
   margin: 0;
   font-size: 12px;
-  color: var(--c-danger-text, #b91c1c);
+  color: var(--danger-text, #b91c1c);
 }
 
 /* 按钮 */
@@ -116,7 +116,7 @@ function onConfirm() {
   padding: 10px 28px;
   border: none;
   border-radius: 9999px;
-  background: var(--c-primary, #1e40af);
+  background: var(--primary, #1e40af);
   color: #fff;
   font-size: 15px;
   font-weight: 500;
@@ -124,7 +124,7 @@ function onConfirm() {
   transition: all 0.2s ease;
 }
 .primary-btn:hover:not(:disabled) {
-  background: var(--c-primary-deep, #1e3a8a);
+  background: var(--primary-hover, #1e3a8a);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
 }
@@ -139,17 +139,17 @@ function onConfirm() {
 
 .ghost-btn {
   padding: 10px 24px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .ghost-btn:hover:not(:disabled) {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text, #374151);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text, #374151);
 }
 .ghost-btn:disabled {
   opacity: 0.6;

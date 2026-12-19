@@ -217,7 +217,7 @@ async function onDelete() {
   display: flex;
   gap: 8px;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
 }
 .tabs button {
   padding: 8px 16px;
@@ -225,21 +225,21 @@ async function onDelete() {
   background: transparent;
   border-radius: 9999px 9999px 0 0;
   font-size: 14px;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .tabs button.active {
-  color: var(--c-primary, #1e40af);
+  color: var(--primary, #1e40af);
   font-weight: 500;
-  box-shadow: inset 0 -2px 0 var(--c-primary, #1e40af);
+  box-shadow: inset 0 -2px 0 var(--primary, #1e40af);
 }
 
 .info-row {
   display: flex;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
 }
 .info-row:last-child {
   border-bottom: none;
@@ -248,14 +248,14 @@ async function onDelete() {
   flex: none;
   width: 76px;
   font-size: 13px;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
 }
 .info-row .value {
   flex: 1;
   min-width: 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   word-break: break-word;
 }
 
@@ -276,7 +276,7 @@ async function onDelete() {
   padding: 10px 28px;
   border: none;
   border-radius: 9999px;
-  background: var(--c-primary, #1e40af);
+  background: var(--primary, #1e40af);
   color: #fff;
   font-size: 15px;
   font-weight: 500;
@@ -284,7 +284,7 @@ async function onDelete() {
   transition: all 0.2s ease;
 }
 .primary-btn:hover {
-  background: var(--c-primary-deep, #1e3a8a);
+  background: var(--primary-hover, #1e3a8a);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
 }
@@ -294,17 +294,17 @@ async function onDelete() {
   align-items: center;
   gap: 8px;
   padding: 10px 24px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: #fff;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .secondary-btn:hover:not(:disabled) {
-  background: var(--c-bg, #f9fafb);
-  border-color: var(--c-text-weak, #9ca3af);
+  background: var(--bg-page, #f9fafb);
+  border-color: var(--text-muted, #9ca3af);
 }
 .secondary-btn:disabled {
   opacity: 0.6;
@@ -316,16 +316,16 @@ async function onDelete() {
   align-items: center;
   gap: 8px;
   padding: 10px 24px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: #fff;
-  color: var(--c-danger-text, #b91c1c);
+  color: var(--danger-text, #b91c1c);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .danger-btn:hover {
-  background: var(--c-danger-bg, #fef2f2);
+  background: var(--danger-bg, #fef2f2);
 }
 
 @media (max-width: 480px) {

@@ -79,7 +79,7 @@ const badge = computed(() => FILE_TEXT_BADGE[kind.value])
   justify-content: center;
   flex: none;
   border-radius: var(--r-ic, 6px);
-  background: var(--c-border-soft, #f3f4f6);
+  background: var(--border-light, #f3f4f6);
 }
 .file-icon svg {
   width: 66%;

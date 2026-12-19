@@ -223,7 +223,7 @@ function initials(name?: string) {
 .collab-title {
   font-size: 14px;
   font-weight: 500;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
 }
 .collab-acts {
   display: flex;
@@ -232,10 +232,10 @@ function initials(name?: string) {
 
 .ghost-btn {
   padding: 7px 18px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -244,8 +244,8 @@ function initials(name?: string) {
   padding: 5px 14px;
 }
 .ghost-btn:hover {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text, #374151);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text, #374151);
 }
 
 .collab-state {
@@ -253,11 +253,11 @@ function initials(name?: string) {
   align-items: center;
   gap: 12px;
   padding: 16px 0;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   font-size: 13px;
 }
 .collab-state.error {
-  color: var(--c-danger-text, #b91c1c);
+  color: var(--danger-text, #b91c1c);
 }
 
 .collab-list {
@@ -272,8 +272,8 @@ function initials(name?: string) {
   align-items: center;
   gap: 12px;
   padding: 10px 8px;
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
-  border-radius: var(--r-card, 8px);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
+  border-radius: var(--radius-card, 8px);
 }
 .collab-item:last-child {
   border-bottom: none;
@@ -287,8 +287,8 @@ function initials(name?: string) {
   width: 34px;
   height: 34px;
   border-radius: 9999px;
-  background: var(--c-primary-soft, rgba(30, 64, 175, 0.08));
-  color: var(--c-primary, #1e40af);
+  background: var(--primary-soft, rgba(30, 64, 175, 0.08));
+  color: var(--primary, #1e40af);
   font-size: 14px;
   font-weight: 600;
 }
@@ -301,14 +301,14 @@ function initials(name?: string) {
 .username {
   font-size: 14px;
   font-weight: 500;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .uid {
   font-size: 12px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 
 .perm-tags {
@@ -333,24 +333,24 @@ function initials(name?: string) {
   background: currentColor;
 }
 .tag.gray {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text-sub, #6b7280);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text-secondary, #6b7280);
 }
 .tag.blue {
-  background: var(--c-primary-soft, rgba(30, 64, 175, 0.08));
-  color: var(--c-primary, #1e40af);
+  background: var(--primary-soft, rgba(30, 64, 175, 0.08));
+  color: var(--primary, #1e40af);
 }
 .tag.warn {
   background: var(--c-warn-bg, #fef3c7);
   color: var(--c-warn-text, #92400e);
 }
 .tag.green {
-  background: var(--c-success-bg, #dcfce7);
-  color: var(--c-success-text, #166534);
+  background: var(--success-bg, #dcfce7);
+  color: var(--success-text, #166534);
 }
 .tag.deep {
   background: rgba(30, 64, 175, 0.15);
-  color: var(--c-primary-deep, #1e3a8a);
+  color: var(--primary-hover, #1e3a8a);
 }
 
 .icon-btn {
@@ -372,16 +372,16 @@ function initials(name?: string) {
   height: 17px;
 }
 .icon-btn.danger {
-  color: var(--c-danger, #ef4444);
+  color: var(--danger, #ef4444);
 }
 .icon-btn.danger:hover {
-  background: var(--c-danger-bg, #fef2f2);
+  background: var(--danger-bg, #fef2f2);
 }
 
 .collab-empty {
   margin: 12px 0 4px;
   font-size: 13px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 
 @media (max-width: 480px) {

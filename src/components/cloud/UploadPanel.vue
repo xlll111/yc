@@ -169,10 +169,10 @@ const actionText = (s: string) =>
   z-index: 1500;
   width: 340px;
   max-width: calc(100vw - 32px);
-  background: var(--c-card, #ffffff);
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  box-shadow: var(--sh-pop, 0 8px 24px rgba(0, 0, 0, 0.1));
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  box-shadow: var(--shadow-float, 0 8px 24px rgba(0, 0, 0, 0.1));
   overflow: hidden;
 }
 
@@ -183,18 +183,18 @@ const actionText = (s: string) =>
   padding: 12px 16px;
   cursor: pointer;
   user-select: none;
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
 }
 .head-text {
   flex: none;
   font-size: 13px;
   font-weight: 500;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
 }
 .head-pct {
   flex: none;
   font-size: 12px;
-  color: var(--c-primary, #1e40af);
+  color: var(--primary, #1e40af);
   font-weight: 500;
 }
 .head-progress {
@@ -202,14 +202,14 @@ const actionText = (s: string) =>
   height: 4px;
   min-width: 40px;
   border-radius: 9999px;
-  background: var(--c-border-soft, #f3f4f6);
+  background: var(--border-light, #f3f4f6);
   overflow: hidden;
 }
 .head-progress i {
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: var(--c-primary, #1e40af);
+  background: var(--primary, #1e40af);
   transition: width 0.2s ease;
 }
 .auto-collapse {
@@ -220,7 +220,7 @@ const actionText = (s: string) =>
 }
 .auto-label {
   font-size: 12px;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   white-space: nowrap;
 }
 .fold {
@@ -232,7 +232,7 @@ const actionText = (s: string) =>
   border: none;
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
 }
 .fold svg {
@@ -251,7 +251,7 @@ const actionText = (s: string) =>
 }
 .task {
   padding: 12px 0;
-  border-bottom: 1px solid var(--c-border-soft, #f3f4f6);
+  border-bottom: 1px solid var(--border-light, #f3f4f6);
 }
 .task:last-child {
   border-bottom: none;
@@ -270,7 +270,7 @@ const actionText = (s: string) =>
   white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
 }
 .badge {
   display: inline-flex;
@@ -288,20 +288,20 @@ const actionText = (s: string) =>
   background: currentColor;
 }
 .badge.gray {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text-sub, #6b7280);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text-secondary, #6b7280);
 }
 .badge.blue {
-  background: var(--c-primary-soft, rgba(30, 64, 175, 0.08));
-  color: var(--c-primary, #1e40af);
+  background: var(--primary-soft, rgba(30, 64, 175, 0.08));
+  color: var(--primary, #1e40af);
 }
 .badge.green {
-  background: var(--c-success-bg, #dcfce7);
-  color: var(--c-success-text, #166534);
+  background: var(--success-bg, #dcfce7);
+  color: var(--success-text, #166534);
 }
 .badge.red {
-  background: var(--c-danger-bg, #fef2f2);
-  color: var(--c-danger-text, #b91c1c);
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger-text, #b91c1c);
 }
 .badge.warn {
   background: var(--c-warn-bg, #fef3c7);
@@ -319,26 +319,26 @@ const actionText = (s: string) =>
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
 }
 .t-size {
   flex: none;
   font-size: 12px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 
 .t-progress {
   height: 4px;
   margin-top: 8px;
   border-radius: 9999px;
-  background: var(--c-border-soft, #f3f4f6);
+  background: var(--border-light, #f3f4f6);
   overflow: hidden;
 }
 .t-progress i {
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: var(--c-primary, #1e40af);
+  background: var(--primary, #1e40af);
   transition: width 0.2s ease;
 }
 
@@ -352,28 +352,28 @@ const actionText = (s: string) =>
   flex: 1;
   margin: 0;
   font-size: 12px;
-  color: var(--c-danger-text, #b91c1c);
+  color: var(--danger-text, #b91c1c);
 }
 .t-hint {
   flex: 1;
   margin: 0;
   font-size: 12px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 .t-btn {
   flex: none;
   padding: 4px 14px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .t-btn:hover {
-  background: var(--c-border-soft, #f3f4f6);
-  color: var(--c-text, #374151);
+  background: var(--border-light, #f3f4f6);
+  color: var(--text, #374151);
 }
 
 /* 响应式：全屏抽屉 */
@@ -384,7 +384,7 @@ const actionText = (s: string) =>
     width: 100%;
     max-width: none;
     height: 70vh;
-    border-radius: var(--r-card, 8px) var(--r-card, 8px) 0 0;
+    border-radius: var(--radius-card, 8px) var(--radius-card, 8px) 0 0;
   }
   .panel-body {
     max-height: calc(70vh - 56px);

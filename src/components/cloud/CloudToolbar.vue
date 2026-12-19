@@ -162,10 +162,10 @@ onUnmounted(() => clearTimeout(debounceTimer))
   gap: 12px;
   padding: 12px 16px;
   margin-bottom: 16px;
-  background: var(--c-bg, #f9fafb);
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  box-shadow: var(--sh-card, 0 2px 8px rgba(0, 0, 0, 0.08));
+  background: var(--bg-page, #f9fafb);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
 }
 
 /* 搜索框 */
@@ -176,20 +176,20 @@ onUnmounted(() => clearTimeout(debounceTimer))
   gap: 8px;
   max-width: 320px;
   padding: 0 12px;
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  background: var(--c-card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  background: var(--bg-card, #ffffff);
   transition: all 0.2s ease;
 }
 .tb-search:focus-within {
-  border-color: var(--c-primary, #1e40af);
+  border-color: var(--primary, #1e40af);
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
 }
 .tb-search svg {
   width: 17px;
   height: 17px;
   flex: none;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 .tb-search input {
   flex: 1;
@@ -198,18 +198,18 @@ onUnmounted(() => clearTimeout(debounceTimer))
   border: none;
   outline: none;
   font-size: 14px;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   background: transparent;
 }
 .tb-search input::placeholder {
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
 }
 .tb-search .clear {
   display: inline-flex;
   border: none;
   background: transparent;
   padding: 4px;
-  color: var(--c-text-weak, #9ca3af);
+  color: var(--text-muted, #9ca3af);
   cursor: pointer;
   border-radius: 9999px;
 }
@@ -219,27 +219,27 @@ onUnmounted(() => clearTimeout(debounceTimer))
   color: inherit;
 }
 .tb-search .clear:hover {
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
 }
 
 /* 排序下拉 */
 .tb-select {
   padding: 9px 32px 9px 12px;
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  background: var(--c-card, #ffffff)
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  background: var(--bg-card, #ffffff)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right 10px center;
   appearance: none;
   -webkit-appearance: none;
   font-size: 14px;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   outline: none;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .tb-select:focus {
-  border-color: var(--c-primary, #1e40af);
+  border-color: var(--primary, #1e40af);
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
 }
 
@@ -252,10 +252,10 @@ onUnmounted(() => clearTimeout(debounceTimer))
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 1px solid var(--c-border, #e5e7eb);
-  border-radius: var(--r-card, 8px);
-  background: var(--c-card, #ffffff);
-  color: var(--c-text-sub, #6b7280);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-card, 8px);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -264,18 +264,18 @@ onUnmounted(() => clearTimeout(debounceTimer))
   height: 18px;
 }
 .icon-btn:hover {
-  background: var(--c-bg, #f9fafb);
-  border-color: var(--c-text-weak, #9ca3af);
-  color: var(--c-text, #374151);
+  background: var(--bg-page, #f9fafb);
+  border-color: var(--text-muted, #9ca3af);
+  color: var(--text, #374151);
 }
 
 /* 视图分段 */
 .tb-seg {
   display: inline-flex;
   padding: 3px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
-  background: var(--c-card, #ffffff);
+  background: var(--bg-card, #ffffff);
 }
 .tb-seg button {
   display: inline-flex;
@@ -286,7 +286,7 @@ onUnmounted(() => clearTimeout(debounceTimer))
   border: none;
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -295,7 +295,7 @@ onUnmounted(() => clearTimeout(debounceTimer))
   height: 18px;
 }
 .tb-seg button.active {
-  background: var(--c-primary, #1e40af);
+  background: var(--primary, #1e40af);
   color: #fff;
 }
 

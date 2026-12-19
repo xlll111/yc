@@ -872,7 +872,7 @@ onMounted(async () => {
 }
 
 .btn-primary:not(:disabled):hover {
-  background: var(--primary-dark);
+  background: var(--primary-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
 }

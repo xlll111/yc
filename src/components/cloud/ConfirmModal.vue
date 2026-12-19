@@ -39,7 +39,7 @@ const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm'): void }>()
   margin: 4px 0 8px;
   font-size: 14px;
   line-height: 1.7;
-  color: var(--c-text, #374151);
+  color: var(--text, #374151);
   word-break: break-word;
 }
 
@@ -51,7 +51,7 @@ const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm'): void }>()
   padding: 10px 28px;
   border: none;
   border-radius: 9999px;
-  background: var(--c-primary, #1e40af);
+  background: var(--primary, #1e40af);
   color: #fff;
   font-size: 15px;
   font-weight: 500;
@@ -59,7 +59,7 @@ const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm'): void }>()
   transition: all 0.2s ease;
 }
 .primary-btn:hover:not(:disabled) {
-  background: var(--c-primary-deep, #1e3a8a);
+  background: var(--primary-hover, #1e3a8a);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
 }
@@ -76,18 +76,18 @@ const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm'): void }>()
   align-items: center;
   gap: 8px;
   padding: 10px 28px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: #fff;
-  color: var(--c-danger-text, #b91c1c);
+  color: var(--danger-text, #b91c1c);
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .danger-btn:hover:not(:disabled) {
-  background: var(--c-danger-bg, #fef2f2);
-  border-color: var(--c-border, #e5e7eb);
+  background: var(--danger-bg, #fef2f2);
+  border-color: var(--border, #e5e7eb);
 }
 .danger-btn:disabled {
   opacity: 0.6;
@@ -96,16 +96,16 @@ const emit = defineEmits<{ (e: 'close'): void; (e: 'confirm'): void }>()
 
 .ghost-btn {
   padding: 10px 24px;
-  border: 1px solid var(--c-border, #e5e7eb);
+  border: 1px solid var(--border, #e5e7eb);
   border-radius: 9999px;
   background: transparent;
-  color: var(--c-text-sub, #6b7280);
+  color: var(--text-secondary, #6b7280);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 .ghost-btn:hover:not(:disabled) {
-  background: var(--c-border-soft, #f3f4f6);
+  background: var(--border-light, #f3f4f6);
 }
 .ghost-btn:disabled {
   opacity: 0.6;

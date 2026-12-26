@@ -81,6 +81,20 @@
               />
             </label>
           </div>
+          <div class="divider"></div>
+          <div class="toggle-item">
+            <div class="toggle-label">
+              <span>禁用热点</span>
+              <p class="toggle-desc">阻止用户开启移动热点</p>
+            </div>
+            <label class="switch">
+              <ToggleSwitch
+                :model-value="form.disableHotspot"
+                @update:model-value="form.disableHotspot = $event"
+                aria-label="禁用热点"
+              />
+            </label>
+          </div>
         </div>
       </div>
 

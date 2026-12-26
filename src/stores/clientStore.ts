@@ -23,6 +23,7 @@ export interface clientSettings {
   disableTaskManager: boolean
   disableSystemSettings: boolean
   disableControlPanel: boolean
+  disableHotspot: boolean
 }
 export interface clientRecord {
   id: number
@@ -36,6 +37,7 @@ export interface clientSettingsRequest {
   disableTaskManager: boolean
   disableSystemSettings: boolean
   disableControlPanel: boolean
+  disableHotspot: boolean
 }
 export interface clientUDisk {
   id: number
@@ -233,6 +235,7 @@ export const useClientStore = defineStore('client', () => {
           disableTaskManager: false,
           disableSystemSettings: false,
           disableControlPanel: false,
+          disableHotspot: false,
         }
       }
     } else {

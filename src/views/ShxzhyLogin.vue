@@ -52,16 +52,43 @@
             <span class="banner-text">
               当前服务不可用：{{ statusMessage || '暂时无法连接到慧云认证服务' }}
             </span>
-            <button
-              type="button"
-              class="banner-retry"
-              :disabled="isChecking"
-              @click="checkServiceStatus"
-            >
-              {{ isChecking ? '检测中...' : '重新检测' }}
-            </button>
+            <span class="banner-guide">
+              如果您曾经使用过慧云登录，系统已自动为您注册过 YC
+              账号（账号为姓名，密码为慧云密码），可退回 YC 账号登录页继续登录。
+            </span>
+            <div class="banner-actions">
+              <button
+                type="button"
+                class="banner-retry"
+                :disabled="isChecking"
+                @click="checkServiceStatus"
+              >
+                {{ isChecking ? '检测中...' : '重新检测' }}
+              </button>
+              <button type="button" class="banner-fallback" @click="goNormalLogin">
+                退回 YC 账号登录
+              </button>
+            </div>
           </div>
         </template>
+      </div>
+
+      <!-- 首次登录自动注册说明（常显） -->
+      <div class="first-login-tip" role="note">
+        <svg class="tip-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
+          <path
+            d="M12 11V16M12 8H12.01"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <p class="tip-text">
+          首次使用慧云登录成功后，系统将自动为您注册一个 YC
+          账号：<strong>账号为您的姓名，密码为您的慧云密码</strong>。之后若慧云服务不可用，您可直接通过
+          YC 账号登录页，使用该账号密码登录。
+        </p>
       </div>
 
       <!-- 登录表单 -->
@@ -336,8 +363,8 @@ const handleLogin = async () => {
     })
     if (result?.success) {
       if (result.isNewUser) {
-        ElMessage.success('登录成功，已自动为您创建YC账号')
-        ElMessage.success('姓名与慧云密码分别为您的YC账号与密码')
+        ElMessage.success('登录成功，已自动为您创建 YC 账号')
+        ElMessage.success('YC 账号为您的姓名，密码为慧云密码')
       } else {
         ElMessage.success('登录成功')
       }
@@ -478,7 +505,7 @@ onMounted(() => {
   padding: $spacing-5 $spacing-8;
   border-radius: $radius-md;
   font-size: $font-size-base;
-  margin-bottom: $spacing-11;
+  margin-bottom: $spacing-6;
   line-height: 1.5;
 
   &--checking {
@@ -551,6 +578,68 @@ onMounted(() => {
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+}
+
+.banner-guide {
+  @include font-family-base;
+  font-size: $font-size-sm;
+  line-height: 1.6;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-4;
+}
+
+.banner-fallback {
+  background: $color-bg-white;
+  border: 1px solid $color-primary;
+  border-radius: $radius-base;
+  color: $color-primary;
+  cursor: pointer;
+  font-size: $font-size-sm;
+  font-weight: 500;
+  padding: $spacing-2 $spacing-6;
+  transition: all $transition-base;
+
+  &:hover {
+    background: $color-primary-light;
+  }
+}
+
+// 首次登录自动注册说明
+.first-login-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-4;
+  padding: $spacing-5 $spacing-7;
+  margin-bottom: $spacing-11;
+  background: $color-primary-light;
+  border: 1px solid $color-primary-alpha-20;
+  border-radius: $radius-md;
+  line-height: 1.6;
+}
+
+.tip-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: $color-primary;
+}
+
+.tip-text {
+  @include font-family-base;
+  flex: 1;
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $color-text-base;
+
+  strong {
+    color: $color-primary-dark;
+    font-weight: 600;
   }
 }
 

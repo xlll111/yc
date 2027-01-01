@@ -39,12 +39,16 @@
             <input
               type="text"
               id="username"
+              ref="usernameInput"
               v-model="formData.username"
               placeholder="请输入用户名"
               autocomplete="username"
               class="form-input"
+              :class="{ 'input-error': errors.username }"
+              @input="clearError('username')"
             />
           </div>
+          <p v-if="errors.username" class="error-message">{{ errors.username }}</p>
         </div>
 
         <div class="input-group">
@@ -72,10 +76,13 @@
             <input
               :type="showPassword ? 'text' : 'password'"
               id="password"
+              ref="passwordInput"
               v-model="formData.password"
               placeholder="请输入密码"
               autocomplete="current-password"
               class="form-input"
+              :class="{ 'input-error': errors.password }"
+              @input="clearError('password')"
             />
             <button
               type="button"
@@ -126,6 +133,7 @@
               </svg>
             </button>
           </div>
+          <p v-if="errors.password" class="error-message">{{ errors.password }}</p>
         </div>
 
         <div class="form-options">
@@ -173,11 +181,12 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch, nextTick } from 'vue'
 import loginIcon from '@/components/icons/loginIcon.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useRouter, useRoute } from 'vue-router'
 import { resolvePostLoginTarget, safeRedirect } from '@/utils/redirect'
+import { getRememberMe, setRememberMe } from '@/utils/preferences'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 // import { ElMessageBox } from 'element-plus'
@@ -191,8 +200,27 @@ const userStore = useUserStore()
 const formData = reactive({
   username: '',
   password: '',
-  rememberMe: false,
+  rememberMe: getRememberMe(),
 })
+
+// 「记住我」勾选状态持久化
+watch(
+  () => formData.rememberMe,
+  (val) => setRememberMe(val)
+)
+
+// 字段级错误提示
+const errors = reactive({
+  username: '',
+  password: '',
+})
+const clearError = (field) => {
+  if (errors[field]) errors[field] = ''
+}
+
+// 输入框引用（用于校验/失败后聚焦）
+const usernameInput = ref(null)
+const passwordInput = ref(null)
 
 // UI 状态
 const isLoading = ref(false)
@@ -207,13 +235,13 @@ const togglePasswordVisibility = () => {
 const handleLogin = async () => {
   // 防并发提交（按钮 disabled 拦不住输入框回车）
   if (isLoading.value) return
-  // 简单的前端验证
-  if (!formData.username.trim()) {
-    ElMessage.error('请输入用户名')
-    return
-  }
-  if (!formData.password) {
-    ElMessage.error('请输入密码')
+  // 字段级校验（不再用 toast）
+  errors.username = formData.username.trim() ? '' : '请输入用户名'
+  errors.password = formData.password ? '' : '请输入密码'
+  if (errors.username || errors.password) {
+    await nextTick()
+    if (errors.username) usernameInput.value?.focus()
+    else passwordInput.value?.focus()
     return
   }
   isLoading.value = true
@@ -226,6 +254,10 @@ const handleLogin = async () => {
     // 登录接口为静默请求，这里统一弹出一次错误（含服务端返回的具体原因）
     console.error('Login error:', error)
     ElMessage.error(error?.message || '登录失败，请检查用户名和密码')
+    // 失败后聚焦密码框并全选，方便直接重输；用户名保持不变
+    await nextTick()
+    passwordInput.value?.focus()
+    passwordInput.value?.select?.()
   } finally {
     if (!userStore.getIsLoggedIn) isLoading.value = false
   }
@@ -348,6 +380,23 @@ const goShxzhyLogin = () => {
   &::placeholder {
     color: $color-text-tertiary;
   }
+}
+
+.form-input.input-error {
+  border-color: $color-danger;
+
+  &:focus {
+    border-color: $color-danger;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  }
+}
+
+.error-message {
+  margin: 0;
+  font-size: $font-size-sm;
+  line-height: 1.4;
+  color: $color-danger;
+  @include font-family-base;
 }
 
 .password-toggle {

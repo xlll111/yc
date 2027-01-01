@@ -130,13 +130,17 @@
             <input
               type="text"
               id="username"
+              ref="usernameInput"
               v-model="formData.username"
               placeholder="请输入慧云账号"
               autocomplete="username"
               class="form-input"
+              :class="{ 'input-error': errors.username }"
               :disabled="formDisabled"
+              @input="clearError('username')"
             />
           </div>
+          <p v-if="errors.username" class="error-message">{{ errors.username }}</p>
         </div>
 
         <div class="input-group">
@@ -164,11 +168,14 @@
             <input
               :type="showPassword ? 'text' : 'password'"
               id="password"
+              ref="passwordInput"
               v-model="formData.password"
               placeholder="请输入慧云密码"
               autocomplete="current-password"
               class="form-input"
+              :class="{ 'input-error': errors.password }"
               :disabled="formDisabled"
+              @input="clearError('password')"
             />
             <button
               type="button"
@@ -219,6 +226,7 @@
               </svg>
             </button>
           </div>
+          <p v-if="errors.password" class="error-message">{{ errors.password }}</p>
         </div>
 
         <div class="input-group" v-if="captchaId">
@@ -227,11 +235,14 @@
             <input
               type="text"
               id="captcha"
+              ref="captchaInput"
               v-model="formData.captchaValue"
               placeholder="请输入验证码"
               autocomplete="off"
               class="form-input captcha-input"
+              :class="{ 'input-error': errors.captcha }"
               :disabled="formDisabled"
+              @input="clearError('captcha')"
             />
             <img
               v-if="captchaImageBase64"
@@ -240,6 +251,8 @@
               class="captcha-image"
             />
           </div>
+          <p v-if="errors.captcha" class="error-message">{{ errors.captcha }}</p>
+          <p v-else class="captcha-hint">看不清？再次点击「登录」可重新获取验证码</p>
         </div>
 
         <div class="form-options">
@@ -274,11 +287,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import loginIcon from '@/components/icons/loginIcon.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useRouter, useRoute } from 'vue-router'
 import { resolvePostLoginTarget, safeRedirect } from '@/utils/redirect'
+import { getRememberMe, setRememberMe } from '@/utils/preferences'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 
@@ -291,12 +305,41 @@ const formData = reactive({
   username: '',
   password: '',
   captchaValue: '',
-  rememberMe: false,
+  rememberMe: getRememberMe(),
 })
+
+// 「记住我」勾选状态持久化
+watch(
+  () => formData.rememberMe,
+  (val) => setRememberMe(val)
+)
+
+// 字段级错误提示
+const errors = reactive({
+  username: '',
+  password: '',
+  captcha: '',
+})
+const clearError = (field) => {
+  if (errors[field]) errors[field] = ''
+}
+
+// 输入框引用（用于校验/失败后聚焦）
+const usernameInput = ref(null)
+const passwordInput = ref(null)
+const captchaInput = ref(null)
 
 // 慧云验证码（由服务端在需要时下发）
 const captchaId = ref('')
 const captchaImageBase64 = ref('')
+
+// 清空当前验证码状态：下次提交不带验证码，服务端会按协议重新下发一张
+const resetCaptcha = () => {
+  captchaId.value = ''
+  captchaImageBase64.value = ''
+  formData.captchaValue = ''
+  errors.captcha = ''
+}
 
 // 慧云服务连通状态：checking 检测中 / online 在线 / offline 服务端确认不可用 / unknown 无法确认
 const serviceStatus = ref('checking')
@@ -384,17 +427,15 @@ const handleLogin = async () => {
     checkServiceStatus()
     return
   }
-  // 简单的前端验证
-  if (!formData.username.trim()) {
-    ElMessage.error('请输入慧云账号')
-    return
-  }
-  if (!formData.password) {
-    ElMessage.error('请输入慧云密码')
-    return
-  }
-  if (captchaId.value && !formData.captchaValue.trim()) {
-    ElMessage.error('请输入验证码')
+  // 字段级校验（不再用 toast）
+  errors.username = formData.username.trim() ? '' : '请输入慧云账号'
+  errors.password = formData.password ? '' : '请输入慧云密码'
+  errors.captcha = captchaId.value && !formData.captchaValue.trim() ? '请输入验证码' : ''
+  if (errors.username || errors.password || errors.captcha) {
+    await nextTick()
+    if (errors.username) usernameInput.value?.focus()
+    else if (errors.password) passwordInput.value?.focus()
+    else captchaInput.value?.focus()
     return
   }
   isLoading.value = true
@@ -425,16 +466,39 @@ const handleLogin = async () => {
     }
     // 慧云要求验证码：展示验证码输入框与图片
     const data = result?.data
-    if (data?.captcha_id) {
+    const gotNewCaptcha = Boolean(data?.captcha_id)
+    const hadCaptcha = Boolean(captchaId.value)
+    if (gotNewCaptcha) {
       captchaId.value = data.captcha_id
       captchaImageBase64.value = data.captcha_image_base64
       formData.captchaValue = ''
+      errors.captcha = ''
+    } else if (hadCaptcha) {
+      // 方案 B：服务端本次未下发新验证码（多为验证码错误/已过期）。
+      // 清空旧验证码状态，下次提交不带验证码，服务端会按协议重新下发，无需整页刷新。
+      resetCaptcha()
     }
-    ElMessage.error(result?.details || '登录失败，请检查慧云账号和密码')
+    let errorText = result?.details || '登录失败，请检查慧云账号和密码'
+    if (!gotNewCaptcha && hadCaptcha) {
+      errorText += '，请再次点击登录获取新验证码'
+    }
+    ElMessage.error(errorText)
+    // 失败后聚焦：拿到了新验证码就聚焦验证码框，否则聚焦密码框并全选（用户名保留）
+    await nextTick()
+    if (gotNewCaptcha && captchaInput.value) {
+      captchaInput.value.focus()
+      captchaInput.value.select?.()
+    } else {
+      passwordInput.value?.focus()
+      passwordInput.value?.select?.()
+    }
   } catch (error) {
     // 慧云登录为静默请求：页面统一提示一次，优先展示服务端给出的原因
     console.error('Shxzhy login failed:', error)
     ElMessage.error(error?.response?.data?.detail || '登录失败，请稍后重试')
+    await nextTick()
+    passwordInput.value?.focus()
+    passwordInput.value?.select?.()
   } finally {
     if (!userStore.getIsLoggedIn) isLoading.value = false
   }
@@ -714,7 +778,34 @@ onBeforeUnmount(() => {
   }
 }
 
+.form-input.input-error {
+  border-color: $color-danger;
+
+  &:focus {
+    border-color: $color-danger;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  }
+}
+
+.error-message {
+  margin: 0;
+  font-size: $font-size-sm;
+  line-height: 1.4;
+  color: $color-danger;
+  @include font-family-base;
+}
+
+.captcha-hint {
+  margin: 0;
+  font-size: $font-size-sm;
+  line-height: 1.4;
+  color: $color-text-tertiary;
+  @include font-family-base;
+}
+
 .captcha-input {
+  // 验证码输入框没有左侧图标，不需要 .form-input 预留的 42px 左内边距
+  padding-left: $spacing-7;
   padding-right: 120px;
 }
 
@@ -724,7 +815,7 @@ onBeforeUnmount(() => {
   height: 34px;
   border-radius: $radius-sm;
   border: 1px solid $color-border;
-  cursor: pointer;
+  user-select: none;
 }
 
 .password-toggle {

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { userApi } from '@/api/user'
 import { defineAsyncState } from './AsyncState'
+import { sha256Hex } from '@/utils/crypto'
 // 用户信息类型定义
 export interface UserInfo {
   id: number
@@ -76,12 +77,15 @@ export interface ShxzhyStatus {
 }
 
 // 慧云登录请求参数类型（密码传明文，由服务端转发给慧云校验）
+// 第二步（设置 YC 账号）：ycUsername 与 ycPasswordHash 必须成对提供
 export interface ShxzhyLoginParams {
   userName: string
   password: string
   rememberMe?: boolean
   captchaId?: string
   captchaValue?: string
+  ycUsername?: string
+  ycPasswordHash?: string
 }
 
 // 慧云登录请求体
@@ -91,12 +95,15 @@ export interface ShxzhyLoginRequest {
   rememberMe?: boolean
   captchaId?: string
   captchaValue?: string
+  ycUsername?: string
+  ycPasswordHash?: string
 }
 
 // 慧云登录响应类型
 // 成功: { success: true, token, userInfo, isNewUser }
-// 需要验证码: { success: false, details, data: { captcha_id, captcha_image_base64 } }
-// 账密错误 / 服务不可用: { success: false, details, service_unavailable? }
+// 需要验证码: { success: false, details, data: { captcha_id, captcha_image_base64 }, error_code: 'HY_CAPTCHA_REQUIRED' }
+// 账密错误 / 服务不可用: { success: false, details, service_unavailable?, error_code? }
+// 未绑定 YC 账号: { success: false, details, error_code: 'YC_ACCOUNT_REQUIRED', requires_yc_account: true }
 export interface ShxzhyLoginResponse {
   success: boolean
   token?: string
@@ -104,6 +111,14 @@ export interface ShxzhyLoginResponse {
   isNewUser?: boolean
   details?: string
   service_unavailable?: boolean
+  /** 机器可读错误码，如 HY_CAPTCHA_REQUIRED / YC_ACCOUNT_REQUIRED / YC_USERNAME_TAKEN */
+  error_code?: string
+  /** 慧云已通过但未绑定 YC 账号：需弹出“设置 YC 账号”步骤 */
+  requires_yc_account?: boolean
+  /** 第二步填写的 YC 用户名已被占用 */
+  username_taken?: boolean
+  /** 仅兼容旧前端，不参与判断（以 error_code / requires_yc_account 为准） */
+  requires_binding?: boolean
   data?: {
     captcha_id: string
     captcha_image_base64: string
@@ -166,7 +181,7 @@ export const useUserStore = defineStore('user', () => {
       // 调用登录 API
       const requestData: LoginRequest = {
         username: params.username,
-        passwordhash: await hashPassword(params.password),
+        passwordhash: await sha256Hex(params.password),
         rememberMe: params.rememberMe,
       }
       const response = await userApi.login(requestData)
@@ -182,14 +197,6 @@ export const useUserStore = defineStore('user', () => {
       console.error('Login failed:', error)
       throw new Error(getAuthErrorMessage(error, '登录失败，请检查用户名和密码'))
     }
-  }
-  const hashPassword = async (password: string): Promise<string> => {
-    const encoder = new TextEncoder()
-    const data = encoder.encode(password)
-    const hash = await crypto.subtle.digest('SHA-256', data)
-    return Array.from(new Uint8Array(hash))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('')
   }
   // 登出：无论接口是否成功，本地登录态都要清掉（弱网下否则会出现“登出无效”）
   const logout = async (): Promise<void> => {
@@ -237,7 +244,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       const requestData: RegisterRequest = {
         username: params.username,
-        passwordhash: await hashPassword(params.password),
+        passwordhash: await sha256Hex(params.password),
         email: params.email,
       }
       await userApi.register(requestData)
@@ -270,8 +277,8 @@ export const useUserStore = defineStore('user', () => {
   const updateUserPassword = async (oldPassword: string, newPassword: string) => {
     if (!userInfo.value) return false
     const requestData: UserInfoChangePasswordRequest = {
-      oldPassword: await hashPassword(oldPassword),
-      newPassword: await hashPassword(newPassword),
+      oldPassword: await sha256Hex(oldPassword),
+      newPassword: await sha256Hex(newPassword),
     }
     await userApi.changePassword(requestData)
     // console.log('User password updated:', newPassword) // 打印更新的密码
@@ -329,7 +336,8 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  // 慧云登录：账号密码交给服务端，由服务端向慧云校验；未注册的账号由服务端自动注册
+  // 慧云登录：账号密码交给服务端，由服务端向慧云校验
+  // 未绑定 YC 账号时服务端返回 YC_ACCOUNT_REQUIRED，需用户设置 YC 用户名与密码后带上 ycUsername / ycPasswordHash 重新提交
   // 登录成功后与普通登录一样，保存 token 与用户信息
   const shxzhyLogin = async (params: ShxzhyLoginParams): Promise<ShxzhyLoginResponse> => {
     const response = await userApi.shxzhyLogin({
@@ -338,6 +346,8 @@ export const useUserStore = defineStore('user', () => {
       rememberMe: params.rememberMe,
       captchaId: params.captchaId,
       captchaValue: params.captchaValue,
+      ycUsername: params.ycUsername,
+      ycPasswordHash: params.ycPasswordHash,
     })
     if (response?.success && response.token && response.userInfo) {
       localStorage.setItem('access_token', response.token)

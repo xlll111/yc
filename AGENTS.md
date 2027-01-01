@@ -110,7 +110,7 @@ yc/
 | --- | --- | --- | --- |
 | `/` | Home | `views/Home.vue` | 产品官网落地页（特性、轮播、“开始使用”跳下载） |
 | `/login` | Login | `views/Login.vue` | 账号密码登录；支持 `?redirect=`，可跳转慧云登录 |
-| `/login/shxzhy` | ShxzhyLogin | `views/ShxzhyLogin.vue` | 行知·慧云账号登录（服务端校验+自动注册、图形验证码、服务连通状态探测、回退普通登录） |
+| `/login/shxzhy` | ShxzhyLogin | `views/ShxzhyLogin.vue` | 行知·慧云账号登录（服务端校验、未绑定时弹窗设置 YC 账号并 `sha256` 密码、图形验证码、服务连通状态探测、回退普通登录） |
 | `/register` | Register | `views/Register.vue` | 注册（用户名/密码/邮箱） |
 | `/oauth/authorize` | OAuthAuthorize | `views/Authorize.vue` | OAuth2 授权确认（client_id/redirect_uri/state/scope/PKCE），未登录跳登录带 redirect |
 | `/dash` | Dash | `views/Dash.vue`（含 `SideBar`） | 控制台外壳，`requiresAuth: 2`；默认重定向 `/dash/clients` |

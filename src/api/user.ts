@@ -88,7 +88,8 @@ export const userApi = {
   },
 
   // 慧云登录（无需登录）
-  // 账号密码由服务端转发给慧云校验，未注册的账号由服务端自动注册
+  // 账号密码由服务端转发给慧云校验
+  // 第二步设置 YC 账号时：ycUsername + ycPasswordHash 必须成对提交（只传一个会被服务端拒绝 422）
   shxzhyLogin(data: ShxzhyLoginRequest): Promise<ShxzhyLoginResponse> {
     const payload: Record<string, string | boolean> = {
       userName: data.userName,
@@ -100,6 +101,12 @@ export const userApi = {
     if (data.captchaId && data.captchaValue) {
       payload.captchaId = data.captchaId
       payload.captchaValue = data.captchaValue
+    }
+    const ycUsername = data.ycUsername?.trim()
+    const ycPasswordHash = data.ycPasswordHash?.trim()
+    if (ycUsername && ycPasswordHash) {
+      payload.ycUsername = ycUsername
+      payload.ycPasswordHash = ycPasswordHash
     }
     return request.post('/auth/shxzhy_login', payload, { withCredentials: true, silent: true })
   },

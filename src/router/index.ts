@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
 import { useLoadingStore } from '@/stores/loading'
 import { useUserStore } from '@/stores/userStore'
+import { resolvePostLoginTarget } from '@/utils/redirect'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 const Home = () => import('@/views/Home.vue')
@@ -54,6 +55,7 @@ const router = createRouter({
       component: Login,
       meta: {
         title: '登录',
+        guestOnly: true,
       },
     },
     {
@@ -62,6 +64,7 @@ const router = createRouter({
       component: ShxzhyLogin,
       meta: {
         title: '慧云登录',
+        guestOnly: true,
       },
     },
     {
@@ -70,6 +73,7 @@ const router = createRouter({
       component: Register,
       meta: {
         title: '注册',
+        guestOnly: true,
       },
     },
     {
@@ -78,6 +82,7 @@ const router = createRouter({
       component: Authorize,
       meta: {
         title: 'OAuth授权',
+        requiresAuth: 0,
       },
     },
     {
@@ -185,6 +190,7 @@ const router = createRouter({
       component: User,
       meta: {
         title: '个人中心',
+        requiresAuth: 0,
       },
     },
     {
@@ -394,6 +400,24 @@ router.beforeEach(async (to, from) => {
   //   }
   // }
 
+  // 1. 已登录访问登录/注册页：直接替换到回跳目标或角色默认页（登录页组件不再挂载）
+  if (to.meta.guestOnly && userStore.getIsLoggedIn) {
+    if (!userStore.getUserInfo) {
+      await userStore.fetchUserInfo()
+    }
+    // 拿不到用户信息视为登录态待确认，放行到登录页让用户重新登录
+    if (userStore.getUserInfo) {
+      const target = resolvePostLoginTarget(to.query.redirect, userStore.getUserRole)
+      const resolved = router.resolve(target)
+      return {
+        path: resolved.path,
+        query: resolved.query,
+        hash: resolved.hash,
+        replace: true,
+      }
+    }
+  }
+
   // 2. 鉴权（先鉴权，再设 title / loading，避免被踢时闪标题）
   const requiredRole = to.meta.requiresAuth // number | undefined
   if (requiredRole !== undefined) {
@@ -406,13 +430,28 @@ router.beforeEach(async (to, from) => {
     }
 
     // 0 表示只要登录即可，不校验角色
-    if (requiredRole > 0 && !(await userStore.checkUserRole(requiredRole))) {
-      ElMessage.warning('您没有权限查看该页面')
-      if (!(await userStore.checkUserRole(1))) {
-        ElMessage.warning('请完成用户验证')
-        return '/user'
+    if (requiredRole > 0) {
+      let hasRole = false
+      try {
+        hasRole = await userStore.checkUserRole(requiredRole)
+      } catch (error) {
+        // 通常是 token 拿不到用户信息（网络异常 / 登录态失效）。
+        // 这里不能放行，也不跳登录页（登录页的“已登录跳转”会与之互相踢皮球），直接中止导航并提示。
+        console.error('校验用户角色失败:', error)
+        ElMessage.warning('无法验证登录状态，请稍后重试')
+        return false
       }
-      return false
+
+      if (!hasRole) {
+        // 未完成用户验证：引导到个人中心完成验证
+        if (userStore.getUserRole < 1) {
+          ElMessage.warning('请先完成用户验证后再访问该页面')
+          return '/user'
+        }
+        // 已验证但等级不够（如普通验证用户访问管理员控制台）：留在原页并说明原因
+        ElMessage.warning('您当前账号无权访问该页面')
+        return false
+      }
     }
   }
 

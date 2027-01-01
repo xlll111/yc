@@ -465,19 +465,11 @@
 import { computed, getCurrentInstance, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
-import { useRouter } from 'vue-router'
 import { request } from '@/utils/request'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
-import { useUserStore } from '@/stores/userStore'
 import Spinner from '@/components/Spinner.vue'
 import FileIcon from '@/components/FileIcon.vue'
 
-const router = useRouter()
-const userStore = useUserStore()
-if (!userStore.isLoggedIn) {
-  ElMessage.error('未登录')
-  router.push('/login')
-}
 const { proxy } = getCurrentInstance()
 
 /* ---------------- 基础状态 ---------------- */

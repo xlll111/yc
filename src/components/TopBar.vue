@@ -37,7 +37,7 @@
 
       <!-- 右侧用户区域 -->
       <div class="user-area">
-        <router-link v-if="!isLoggedIn" to="/login" class="user-btn">登录</router-link>
+        <router-link v-if="!isLoggedIn" :to="loginTo" class="user-btn">登录</router-link>
         <div v-else class="user-menu-wrapper">
           <span v-if="userName" class="user-name-trigger">{{ userName }}</span>
           <Spinner v-else class="user-name-trigger" inline size="tiny" />
@@ -87,6 +87,7 @@
 <script>
 import { useUserStore } from '@/stores/userStore'
 import { useRouter } from 'vue-router'
+import { isAuthRoute } from '@/utils/redirect'
 import Spinner from './Spinner.vue'
 import { ElMessage } from 'element-plus'
 export default {
@@ -117,6 +118,12 @@ export default {
     },
     userName() {
       return this.userStore.getUserInfo?.username || ''
+    },
+    loginTo() {
+      const { path, fullPath } = this.$route
+      // 首页与登录/注册页本身不携带回跳地址，登录后按角色落地
+      if (path === '/' || isAuthRoute(path)) return { path: '/login' }
+      return { path: '/login', query: { redirect: fullPath } }
     },
   },
   mounted() {

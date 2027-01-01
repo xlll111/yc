@@ -268,16 +268,13 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import loginIcon from '@/components/icons/loginIcon.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useRouter, useRoute } from 'vue-router'
+import { resolvePostLoginTarget, safeRedirect } from '@/utils/redirect'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
-
-if (userStore.getIsLoggedIn) {
-  router.push('/dash')
-}
 
 // 表单数据
 const formData = reactive({
@@ -398,43 +395,20 @@ const handleLogin = async () => {
 }
 
 const loginSuccess = () => {
-  const redirect = route.query.redirect
-
-  if (redirect) {
-    // 有明确的目标，直接替换过去
-    router.replace(redirect)
-  } else if (
-    window.history.state &&
-    window.history.state.back &&
-    !['/login', '/register', '/login/shxzhy'].includes(
-      router.resolve(window.history.state.back).path
-    )
-  ) {
-    // 有上一页且不是登录页
-    const backPath = window.history.state.back
-    const isHome = router.resolve(backPath).path === '/'
-    if (isHome) {
-      // 上一页是首页 -> 跳转到控制台
-      router.replace('/dash')
-    } else {
-      // 上一页不是首页 -> 返回上一页
-      router.back()
-    }
-  } else {
-    // 没有上一页或上一页是登录页 -> 默认跳控制台
-    router.replace('/dash')
-  }
+  // 优先回到 redirect 指向的站内页面，否则按角色决定默认落地页（管理员→控制台，其余→个人中心）
+  router.replace(resolvePostLoginTarget(route.query.redirect, userStore.getUserRole))
 }
 
 // 前往普通登录页
 const goNormalLogin = () => {
-  const redirect = route.query.redirect
-  router.push(redirect ? { path: '/login', query: { redirect } } : '/login')
+  const redirect = safeRedirect(route.query.redirect)
+  router.replace({ path: '/login', query: redirect ? { redirect } : {} })
 }
 
-// 注册处理
+// 注册处理（保留回跳目标，注册完成回到登录页后仍能回到原页面）
 const handleSignup = () => {
-  router.push('/register')
+  const redirect = safeRedirect(route.query.redirect)
+  router.push({ path: '/register', query: redirect ? { redirect } : {} })
 }
 
 onMounted(() => {

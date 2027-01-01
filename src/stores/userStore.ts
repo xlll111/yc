@@ -168,22 +168,18 @@ export const useUserStore = defineStore('user', () => {
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('')
   }
-  // 登出
+  // 登出：无论接口是否成功，本地登录态都要清掉（弱网下否则会出现“登出无效”）
   const logout = async (): Promise<void> => {
     try {
-      // 调用登出 API（可选）
-      // await api.post('/logout')
-      // 清除本地存储
       await userApi.logout()
+    } catch (error) {
+      console.error('Logout failed:', error)
+    } finally {
       localStorage.removeItem('access_token')
       token.value = ''
       userInfo.value = null
       globalSettings.value = null
       isLoggedIn.value = false
-      return Promise.resolve()
-    } catch (error) {
-      console.error('Logout failed:', error)
-      return Promise.reject(error)
     }
   }
   const checkUserRole = async (role: number): Promise<boolean> => {

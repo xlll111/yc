@@ -122,13 +122,8 @@ const scopes = computed(() =>
 )
 
 onMounted(async () => {
-  // 如果用户未登录，跳转到登录页并携带回跳地址
-  if (!userStore.getIsLoggedIn) {
-    const returnUrl = route.fullPath
-    router.replace(`/login?redirect=${encodeURIComponent(returnUrl)}`)
-    return
-  }
-
+  // 登录态已由路由守卫（meta.requiresAuth: 0）统一拦截并携带 redirect 跳转，
+  // 这里只负责校验 OAuth 请求参数是否完整
   // 校验必要参数
   if (
     !clientId.value ||

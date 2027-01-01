@@ -6,6 +6,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { useUserStore } from '@/stores/userStore'
+import { isAuthRoute } from '@/utils/redirect'
 import router from '@/router'
 
 // 响应数据统一格式
@@ -142,9 +143,11 @@ class Request {
               userStore.logout()
               // 避免在初始化时跳转导致问题
               setTimeout(() => {
-                if (window.location.pathname !== '/login') {
-                  router.push('/login')
-                }
+                const current = router.currentRoute.value
+                // 已在登录/注册页则不再跳转，避免打断正在进行的登录
+                if (isAuthRoute(current.path)) return
+                // 带上当前页面完整地址，重新登录后可回到原页面
+                router.push({ path: '/login', query: { redirect: current.fullPath } })
               }, 100)
               break
             case 403:

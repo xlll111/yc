@@ -466,17 +466,11 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import Spinner from '@/components/Spinner.vue'
 import { useUserStore } from '@/stores/userStore'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
-const router = useRouter()
 const userStore = useUserStore()
-if (!userStore.isLoggedIn) {
-  ElMessage.error('未登录')
-  router.push('/login')
-}
 const userInfo = computed(() => userStore.userInfo)
 const userInfoLoaded = computed(() => userInfo.value !== null)
 const userRole = computed(() => userInfo.value?.role || 0)

@@ -162,16 +162,17 @@
       <!-- 底部链接 -->
       <p class="footer-text">
         已有账号？
-        <router-link to="/login" class="link">立即登录</router-link>
+        <router-link :to="loginLink" class="link">立即登录</router-link>
       </p>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { reactive, ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
+import { safeRedirect } from '@/utils/redirect'
 import { ElMessage, formContextKey } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 // import { ElMessageBox } from 'element-plus'
@@ -179,6 +180,13 @@ import 'element-plus/es/components/message/style/css'
 
 const userStore = useUserStore()
 const router = useRouter()
+const route = useRoute()
+
+// 注册入口带来的回跳目标，在注册完成 / 切回登录页时都要原样带回去
+const loginLink = computed(() => {
+  const redirect = safeRedirect(route.query.redirect)
+  return { path: '/login', query: redirect ? { redirect } : {} }
+})
 
 const form = reactive({
   username: '',
@@ -273,7 +281,8 @@ const handleRegister = async () => {
     const success = await userStore.register(form)
     if (success) {
       ElMessage.success('注册成功！')
-      router.push('/login')
+      // 带 redirect 回登录页，注册完成后仍能回到最初要访问的页面
+      router.replace(loginLink.value)
     } else {
       ElMessage.error('注册失败，请稍后再试。')
     }

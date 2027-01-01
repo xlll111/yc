@@ -18,7 +18,7 @@ import type { OAuthAuthorizeRequest, OAuthAuthorizeResponse } from '@/stores/use
 export const userApi = {
   // 登录
   login(data: LoginRequest): Promise<LoginResponse> {
-    return request.post('/auth/login', data, { withCredentials: true })
+    return request.post('/auth/login', data, { withCredentials: true, silent: true })
   },
 
   // 登出
@@ -36,7 +36,7 @@ export const userApi = {
   },
 
   register(data: RegisterRequest) {
-    return request.post('/auth/register', data)
+    return request.post('/auth/register', data, { silent: true })
   },
 
   // 更新用户信息
@@ -101,7 +101,7 @@ export const userApi = {
       payload.captchaId = data.captchaId
       payload.captchaValue = data.captchaValue
     }
-    return request.post('/auth/shxzhy_login', payload, { withCredentials: true })
+    return request.post('/auth/shxzhy_login', payload, { withCredentials: true, silent: true })
   },
 
   getDingtalkVerificationToken(): Promise<{ dingtalk_verification_token: string }> {

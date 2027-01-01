@@ -50,22 +50,32 @@
           </svg>
           <div class="banner-content">
             <span class="banner-text">
-              当前服务不可用：{{ statusMessage || '暂时无法连接到慧云认证服务' }}
+              {{ serviceStatus === 'offline'
+                ? `当前服务不可用：${statusMessage || '暂时无法连接到慧云认证服务'}`
+                : '无法确认慧云服务状态，请检查网络后重试' }}
             </span>
-            <span class="banner-guide">
-              如果您曾经使用过慧云登录，系统已自动为您注册过 YC
-              账号（账号为姓名，密码为慧云密码），可退回 YC 账号登录页继续登录。
+            <span class="banner-guide" v-if="serviceStatus === 'offline'">
+              慧云服务不可用期间，可使用慧云登录时自动为您创建的 YC
+              账号登录（账号为姓名，密码为慧云密码）。
+            </span>
+            <span class="banner-guide" v-else>
+              当前网络可能异常，暂时无法确认慧云服务是否可用，请检查网络后重新检测。
             </span>
             <div class="banner-actions">
               <button
                 type="button"
                 class="banner-retry"
                 :disabled="isChecking"
-                @click="checkServiceStatus"
+                @click="checkServiceStatus()"
               >
                 {{ isChecking ? '检测中...' : '重新检测' }}
               </button>
-              <button type="button" class="banner-fallback" @click="goNormalLogin">
+              <button
+                v-if="serviceStatus === 'offline'"
+                type="button"
+                class="banner-fallback"
+                @click="goNormalLogin"
+              >
                 退回 YC 账号登录
               </button>
             </div>
@@ -264,7 +274,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import loginIcon from '@/components/icons/loginIcon.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useRouter, useRoute } from 'vue-router'
@@ -303,21 +313,57 @@ const formDisabled = computed(
   () => serviceStatus.value === 'offline' || serviceStatus.value === 'unknown'
 )
 
+// 首次探测失败后自动静默重试一次；之后由用户手动点「重新检测」
+const AUTO_RETRY_DELAY = 3000
+let autoRetried = false
+let autoRetryTimer = null
+const clearAutoRetry = () => {
+  if (autoRetryTimer) {
+    clearTimeout(autoRetryTimer)
+    autoRetryTimer = null
+  }
+}
+const scheduleAutoRetry = () => {
+  if (autoRetried) return
+  autoRetried = true
+  autoRetryTimer = window.setTimeout(() => {
+    autoRetryTimer = null
+    checkServiceStatus(true)
+  }, AUTO_RETRY_DELAY)
+}
+
 // 检测慧云服务连通性（判断逻辑在服务端，前端只获取状态）
-const checkServiceStatus = async () => {
+// isBackground：自动重试时后台探测，不把横幅切回 checking，避免闪烁
+const checkServiceStatus = async (isBackground = false) => {
   if (isChecking.value) return
   isChecking.value = true
-  serviceStatus.value = 'checking'
-  statusMessage.value = ''
+  if (!isBackground) {
+    serviceStatus.value = 'checking'
+    statusMessage.value = ''
+  }
   try {
     const status = await userStore.fetchShxzhyStatus()
-    if (status?.available) {
+    if (!status) {
+      // 接口本身失败（网络异常等）→ 无法确认，不等同于“服务不可用”
+      serviceStatus.value = 'unknown'
+      statusMessage.value = ''
+      scheduleAutoRetry()
+    } else if (status.available) {
       serviceStatus.value = 'online'
+      statusMessage.value = ''
+      // 已恢复在线则取消还没触发的自动重试
+      clearAutoRetry()
     } else {
-      // 服务端明确探测到慧云不可用 → offline；接口本身异常 → unknown
-      serviceStatus.value = status?.message ? 'offline' : 'unknown'
-      statusMessage.value = status?.message || '暂时无法确认慧云服务状态，请稍后重试'
+      // 服务端明确探测到慧云不可用
+      serviceStatus.value = 'offline'
+      statusMessage.value = status.message || ''
+      scheduleAutoRetry()
     }
+  } catch (error) {
+    console.error('Check shxzhy service status failed:', error)
+    serviceStatus.value = 'unknown'
+    statusMessage.value = ''
+    scheduleAutoRetry()
   } finally {
     isChecking.value = false
   }
@@ -330,6 +376,8 @@ const togglePasswordVisibility = () => {
 
 // 登录处理
 const handleLogin = async () => {
+  // 防并发提交（按钮 disabled 拦不住输入框回车）
+  if (isLoading.value) return
   // 服务不可用时不允许提交，并触发一次重新检测
   if (serviceStatus.value !== 'online') {
     ElMessage.error('慧云服务当前不可用，暂时无法登录')
@@ -351,6 +399,7 @@ const handleLogin = async () => {
   }
   isLoading.value = true
   try {
+    // store 已归一化：只有真正写入登录态时 success 才为 true
     const result = await userStore.shxzhyLogin({
       userName: formData.username,
       password: formData.password,
@@ -359,38 +408,35 @@ const handleLogin = async () => {
       captchaValue: formData.captchaValue,
     })
     if (result?.success) {
-      if (result.isNewUser) {
-        ElMessage.success('登录成功，已自动为您创建 YC 账号')
-        ElMessage.success('YC 账号为您的姓名，密码为慧云密码')
-      } else {
-        ElMessage.success('登录成功')
-      }
-
-      setTimeout(() => {
-        loginSuccess()
-      }, 500)
-    } else {
-      // 服务端探测到慧云不可达
-      if (result?.service_unavailable) {
-        serviceStatus.value = 'offline'
-        statusMessage.value = result?.details || '暂时无法连接到慧云认证服务'
-        ElMessage.error('当前服务不可用，请稍后再试')
-        return
-      }
-      // 慧云要求验证码：展示验证码输入框与图片
-      const data = result?.data
-      if (data?.captcha_id) {
-        captchaId.value = data.captcha_id
-        captchaImageBase64.value = data.captcha_image_base64
-        formData.captchaValue = ''
-      }
-      ElMessage.error(result?.details || '登录失败，请检查慧云账号和密码')
+      // 账号密码规则已在上方“自动注册说明”常驻提示中说明，这里合并为一条成功提示
+      ElMessage.success(
+        result.isNewUser ? '登录成功，已为您自动创建 YC 账号' : '登录成功'
+      )
+      // 立即跳转，不再等待；loading 保持到页面被替换，避免空窗期被重复点击
+      loginSuccess()
+      return
     }
+    // 服务端探测到慧云不可达
+    if (result?.service_unavailable) {
+      serviceStatus.value = 'offline'
+      statusMessage.value = result?.details || '暂时无法连接到慧云认证服务'
+      ElMessage.error('当前服务不可用，请稍后再试')
+      return
+    }
+    // 慧云要求验证码：展示验证码输入框与图片
+    const data = result?.data
+    if (data?.captcha_id) {
+      captchaId.value = data.captcha_id
+      captchaImageBase64.value = data.captcha_image_base64
+      formData.captchaValue = ''
+    }
+    ElMessage.error(result?.details || '登录失败，请检查慧云账号和密码')
   } catch (error) {
+    // 慧云登录为静默请求：页面统一提示一次，优先展示服务端给出的原因
     console.error('Shxzhy login failed:', error)
-    ElMessage.error('登录失败，请稍后重试')
+    ElMessage.error(error?.response?.data?.detail || '登录失败，请稍后重试')
   } finally {
-    isLoading.value = false
+    if (!userStore.getIsLoggedIn) isLoading.value = false
   }
 }
 
@@ -413,6 +459,10 @@ const handleSignup = () => {
 
 onMounted(() => {
   checkServiceStatus()
+})
+
+onBeforeUnmount(() => {
+  clearAutoRetry()
 })
 </script>
 

@@ -277,30 +277,15 @@ const handleRegister = async () => {
   }
 
   try {
-    // 模拟API调用
-    const success = await userStore.register(form)
-    if (success) {
-      ElMessage.success('注册成功！')
-      // 带 redirect 回登录页，注册完成后仍能回到最初要访问的页面
-      router.replace(loginLink.value)
-    } else {
-      ElMessage.error('注册失败，请稍后再试。')
-    }
-    console.log('注册数据:', {
-      username: form.username.trim(),
-      email: form.email.trim(),
-      password: form.password,
-    })
-
-    // 清空表单（可选）
-    // form.username = ''
-    // form.email = ''
-    // form.password = ''
-    // form.confirmPassword = ''
+    // 注册接口为静默请求：成功在此提示，失败在 catch 统一提示一次
+    await userStore.register(form)
+    ElMessage.success('注册成功！')
+    // 带 redirect 回登录页，注册完成后仍能回到最初要访问的页面
+    router.replace(loginLink.value)
     showPassword.value = false
   } catch (error) {
     console.error('注册失败:', error)
-    alert('注册失败，请稍后再试。')
+    ElMessage.error(error?.message || '注册失败，请稍后再试')
   } finally {
     isSubmitting.value = false
   }

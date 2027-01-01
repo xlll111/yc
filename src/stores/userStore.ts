@@ -109,6 +109,31 @@ export interface ShxzhyLoginResponse {
     captcha_image_base64: string
   }
 }
+// 从接口异常中提取适合展示的中文错误文案
+// 登录/注册/慧云登录是“静默请求”（拦截器不弹全局提示），错误由页面负责提示一次
+function getAuthErrorMessage(error: unknown, fallback: string): string {
+  const err = error as {
+    response?: { data?: { detail?: unknown; message?: unknown } }
+    request?: unknown
+    isAxiosError?: boolean
+    __apiMessage?: boolean
+    message?: string
+  }
+  const detail = err?.response?.data?.detail
+  if (typeof detail === 'string' && detail.trim()) return detail
+  if (Array.isArray(detail)) {
+    const first = detail[0] as { msg?: unknown } | undefined
+    if (typeof first?.msg === 'string' && first.msg.trim()) return first.msg
+  }
+  const message = err?.response?.data?.message
+  if (typeof message === 'string' && message.trim()) return message
+  // 拦截器在响应体 code 非成功时抛出的业务错误，自带服务端 message
+  if (err?.__apiMessage && typeof err?.message === 'string' && err.message) return err.message
+  if (err?.response) return fallback
+  if (err?.request || err?.isAxiosError) return '网络异常，请检查网络后重试'
+  return fallback
+}
+
 export const useUserStore = defineStore('user', () => {
   // State
   const token = ref<string>(localStorage.getItem('access_token') || '')
@@ -135,8 +160,8 @@ export const useUserStore = defineStore('user', () => {
   }
 
   // Actions
-  // 登录
-  const login = async (params: LoginParams): Promise<boolean> => {
+  // 登录：失败时抛出带中文文案的 Error（登录接口是静默请求，由页面统一提示一次）
+  const login = async (params: LoginParams): Promise<void> => {
     try {
       // 调用登录 API
       const requestData: LoginRequest = {
@@ -153,11 +178,9 @@ export const useUserStore = defineStore('user', () => {
       token.value = newToken
       userInfo.value = newUserInfo
       isLoggedIn.value = true
-
-      return true
     } catch (error) {
       console.error('Login failed:', error)
-      return false
+      throw new Error(getAuthErrorMessage(error, '登录失败，请检查用户名和密码'))
     }
   }
   const hashPassword = async (password: string): Promise<string> => {
@@ -188,23 +211,29 @@ export const useUserStore = defineStore('user', () => {
     return (userInfo.value?.role || 0) >= role
   }
 
-  // 获取用户信息
+  // 获取用户信息（并发去重：App 启动、路由守卫、角色校验可能同时触发，复用同一个在途请求）
+  let pendingUserInfoRequest: Promise<boolean> | null = null
   const fetchUserInfo = async (): Promise<boolean> => {
     if (!token.value) return false
+    if (pendingUserInfoRequest) return pendingUserInfoRequest
 
-    try {
-      await userApi.getUserInfo(getToken.value).then((response) => {
+    pendingUserInfoRequest = (async () => {
+      try {
+        const response = await userApi.getUserInfo(getToken.value)
         userInfo.value = response
-        // console.log('User info fetched:', userInfo.value) // 打印用户信息
-      })
-      return true
-    } catch (error) {
-      console.error('Fetch user info failed:', error)
-      return false
-    }
+        return true
+      } catch (error) {
+        console.error('Fetch user info failed:', error)
+        return false
+      } finally {
+        pendingUserInfoRequest = null
+      }
+    })()
+    return pendingUserInfoRequest
   }
 
-  const register = async (params: RegisterParams): Promise<boolean> => {
+  // 注册：失败时抛出带中文文案的 Error（注册接口是静默请求，由页面统一提示一次）
+  const register = async (params: RegisterParams): Promise<void> => {
     try {
       const requestData: RegisterRequest = {
         username: params.username,
@@ -212,10 +241,9 @@ export const useUserStore = defineStore('user', () => {
         email: params.email,
       }
       await userApi.register(requestData)
-      return true
     } catch (error) {
       console.error('Register failed:', error)
-      return false
+      throw new Error(getAuthErrorMessage(error, '注册失败，请稍后再试'))
     }
   }
 
@@ -290,13 +318,14 @@ export const useUserStore = defineStore('user', () => {
 
   // 查询慧云认证服务连通状态（登录页与个人中心的慧云认证共用同一个慧云服务）
   // 状态探测与判断全部在服务端完成，前端只负责展示
-  const fetchShxzhyStatus = async (): Promise<ShxzhyStatus> => {
+  // 返回 null 表示“无法确认”（网络异常 / 接口本身失败），与“服务端明确返回不可用”区分开
+  const fetchShxzhyStatus = async (): Promise<ShxzhyStatus | null> => {
     try {
       return await userApi.getShxzhyStatus()
     } catch (error) {
       // 接口本身异常（网络问题 / 服务端故障）时，按“无法确认”处理
       console.error('Fetch shxzhy status failed:', error)
-      return { available: false, message: '暂时无法确认慧云服务状态，请稍后重试' }
+      return null
     }
   }
 
@@ -315,6 +344,15 @@ export const useUserStore = defineStore('user', () => {
       token.value = response.token
       userInfo.value = response.userInfo
       isLoggedIn.value = true
+      return response
+    }
+    // 服务端说成功但缺 token / userInfo：不能当作登录成功，否则页面会提示成功并跳转后被守卫踢回
+    if (response?.success) {
+      return {
+        ...response,
+        success: false,
+        details: response.details || '登录响应异常，请稍后重试',
+      }
     }
     return response
   }

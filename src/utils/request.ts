@@ -24,6 +24,8 @@ interface RequestConfig extends AxiosRequestConfig {
   showError?: boolean
   params?: Record<string, any>
   withCredentials?: boolean
+  /** 静默请求：拦截器不弹全局错误提示，错误交给调用方页面自行展示（避免页内提示与全局提示重复） */
+  silent?: boolean
 }
 
 // 安全的消息提示（避免组件未挂载时的错误）
@@ -35,7 +37,7 @@ const safeMessage = {
       try {
         const { ElMessage } = await import('element-plus')
         await import('element-plus/es/components/message/style/css')
-        ElMessage.error(message)
+        ElMessage.error({ message, grouping: true })
       } catch (e) {
         // 静默失败，只输出到控制台
         console.warn('Message component not ready:', message)
@@ -113,23 +115,33 @@ class Request {
     this.instance.interceptors.response.use(
       (response: AxiosResponse<ApiResponse>) => {
         const { data } = response
+        const silent = Boolean((response.config as RequestConfig)?.silent)
+        // 标记为响应体业务错误，便于调用方区分“服务端已给出中文原因”与未知异常
+        const apiError = (message?: string) => {
+          const err = new Error(message || '请求失败') as Error & { __apiMessage?: boolean }
+          err.__apiMessage = true
+          return err
+        }
         // console.log('Response :', response)
         // console.log('Response data:', data)
         if (data.code === 200 || data.code === 0) {
           return data.data
         } else if (data.code === 401) {
-          const userStore = useUserStore()
-          userStore.logout()
+          // 静默请求（如登录）的 401 属于业务失败，不触发登出逻辑
+          if (!silent) {
+            const userStore = useUserStore()
+            userStore.logout()
+          }
           // safeMessage.error(data.message || '登录已过期')
-          return Promise.reject(new Error(data.message))
+          return Promise.reject(apiError(data.message))
         } else if (data.code === 403) {
-          safeMessage.error('没有权限访问')
-          return Promise.reject(new Error(data.message))
+          if (!silent) safeMessage.error('没有权限访问')
+          return Promise.reject(apiError(data.message))
         } else if (data.code === 429) {
           return data.data
         } else {
-          safeMessage.error(data.message || '请求失败')
-          return Promise.reject(new Error(data.message))
+          if (!silent) safeMessage.error(data.message || '请求失败')
+          return Promise.reject(apiError(data.message))
         }
       },
       async (error: any) => {
@@ -143,6 +155,11 @@ class Request {
         //   console.error('Error message:', error.message)
         // }
 
+        const silent = Boolean((error?.config as RequestConfig | undefined)?.silent)
+        const notifyError = (message: string) => {
+          if (!silent) safeMessage.error(message)
+        }
+
         // HTTP 状态码错误处理
         if (error.response) {
           const { status } = error.response
@@ -151,12 +168,23 @@ class Request {
 
           switch (status) {
             case 400:
-              safeMessage.error(data?.detail || '请求参数错误')
+              notifyError(data?.detail || '请求参数错误')
               break
-            case 401:
+            case 401: {
               const userStore = useUserStore()
-              if (error?.config?.url === '/auth/refresh') return
-              if (data?.detail === '用户名或密码错误') return
+              const requestUrl = error?.config?.url
+              if (requestUrl === '/auth/refresh') return
+              // 登录/注册/慧云登录返回 401 是业务失败（如账密错误），不做续期、不登出、不跳转。
+              // 注意必须 reject 原错误，否则会变成 resolved(undefined)，调用方拿不到服务端 detail
+              if (
+                requestUrl === '/auth/login' ||
+                requestUrl === '/auth/register' ||
+                requestUrl === '/auth/shxzhy_login'
+              ) {
+                return Promise.reject(error)
+              }
+              if (data?.detail === '用户名或密码错误') return Promise.reject(error)
+              if (silent) return Promise.reject(error)
               const getnewToken = await userStore.refreshToken()
               if (getnewToken) {
                 error.config.headers.Authorization = `Bearer ${userStore.getToken}`
@@ -177,26 +205,27 @@ class Request {
                 router.push({ path: '/login', query: { redirect: current.fullPath } })
               }, 100)
               break
+            }
 
             case 403:
-              safeMessage.error(data?.detail || '拒绝访问')
+              notifyError(data?.detail || '拒绝访问')
               break
             case 404:
-              safeMessage.error('请求资源不存在')
+              notifyError('请求资源不存在')
               break
             case 422:
-              safeMessage.error(data?.detail?.[0]?.msg || '请求参数错误')
+              notifyError(data?.detail?.[0]?.msg || '请求参数错误')
               break
             case 500:
-              safeMessage.error(data?.detail || '服务器内部错误')
+              notifyError(data?.detail || '服务器内部错误')
               break
             default:
-              safeMessage.error(`连接错误: ${error.message}`)
+              notifyError(`连接错误: ${error.message}`)
           }
         } else if (error.request) {
-          safeMessage.error('网络连接异常')
+          notifyError('网络连接异常')
         } else {
-          safeMessage.error(error.message || '请求失败')
+          notifyError(error.message || '请求失败')
         }
 
         return Promise.reject(error)

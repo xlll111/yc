@@ -197,7 +197,6 @@ const formData = reactive({
 // UI 状态
 const isLoading = ref(false)
 const showPassword = ref(false)
-const showDemoHint = ref(true)
 
 // 切换密码可见性
 const togglePasswordVisibility = () => {
@@ -206,6 +205,8 @@ const togglePasswordVisibility = () => {
 
 // 登录处理
 const handleLogin = async () => {
+  // 防并发提交（按钮 disabled 拦不住输入框回车）
+  if (isLoading.value) return
   // 简单的前端验证
   if (!formData.username.trim()) {
     ElMessage.error('请输入用户名')
@@ -217,17 +218,16 @@ const handleLogin = async () => {
   }
   isLoading.value = true
   try {
-    const success = await userStore.login(formData)
-    if (success) {
-      ElMessage.success('登录成功')
-      setTimeout(() => {
-        loginSuccess()
-      }, 500)
-    } else {
-      ElMessage.error('登录失败，请检查用户名和密码')
-    }
+    await userStore.login(formData)
+    ElMessage.success('登录成功')
+    // 立即跳转，不再等待；loading 保持到页面被替换，避免空窗期被重复点击
+    loginSuccess()
+  } catch (error) {
+    // 登录接口为静默请求，这里统一弹出一次错误（含服务端返回的具体原因）
+    console.error('Login error:', error)
+    ElMessage.error(error?.message || '登录失败，请检查用户名和密码')
   } finally {
-    isLoading.value = false
+    if (!userStore.getIsLoggedIn) isLoading.value = false
   }
 }
 const loginSuccess = () => {
@@ -237,7 +237,7 @@ const loginSuccess = () => {
 
 // 忘记密码处理
 const handleForgotPassword = () => {
-  ElMessage.info('密码重置链接已发送至您的注册邮箱（演示功能）')
+  ElMessage.info('密码找回功能暂未开放，请联系管理员重置密码')
 }
 
 // 注册处理（保留回跳目标，注册完成回到登录页后仍能回到原页面）
@@ -509,44 +509,6 @@ const goShxzhyLogin = () => {
     border-color: $color-primary;
     background: $color-primary-light;
     color: $color-primary;
-  }
-}
-
-.demo-hint {
-  margin-top: $spacing-11;
-  padding-top: $spacing-8;
-  border-top: 1px solid $color-border;
-}
-
-.demo-content {
-  @include flex-center;
-  gap: $spacing-4;
-  background: $color-bg-card;
-  padding: $spacing-5 $spacing-8;
-  border-radius: $radius-lg;
-  font-size: 13px;
-  color: $color-text-base;
-  @include font-family-base;
-}
-
-.demo-icon {
-  width: 16px;
-  height: 16px;
-  color: $color-primary;
-}
-
-.demo-close {
-  background: none;
-  border: none;
-  font-size: 18px;
-  cursor: pointer;
-  color: $color-text-tertiary;
-  margin-left: $spacing-4;
-  transition: color $transition-base;
-  line-height: 1;
-
-  &:hover {
-    color: $color-text-base;
   }
 }
 

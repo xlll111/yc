@@ -56,8 +56,8 @@
               type="button"
               class="toggle-password"
               @click="showPassword = !showPassword"
-              tabindex="-1"
               aria-label="切换密码可见性"
+              :aria-pressed="showPassword"
             >
               <svg
                 v-if="!showPassword"
@@ -111,8 +111,8 @@
               type="button"
               class="toggle-password"
               @click="showPassword = !showPassword"
-              tabindex="-1"
               aria-label="切换密码可见性"
+              :aria-pressed="showPassword"
             >
               <svg
                 v-if="!showPassword"
@@ -491,6 +491,11 @@ const checkMxRecord = async (domain) => {
 
 .toggle-password:hover {
   color: #1e40af;
+}
+
+.toggle-password:focus-visible {
+  outline: 2px solid #1e40af;
+  outline-offset: 2px;
 }
 
 .error-message {

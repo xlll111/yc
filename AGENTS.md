@@ -87,7 +87,7 @@ yc/
 │  ├─ styles/                 # tokens.css（全局设计令牌）、tailwind.css、SCSS 变量/mixin/reset/common
 │  ├─ constants/fileIcons.js  # 文件扩展名 → 图标映射
 │  ├─ types/router.d.ts       # 路由 meta 类型扩展
-│  └─ utils/                  # request.ts、request1.ts、dateFilters.ts
+│  └─ utils/                  # request.ts、request1.ts、dateFilters.ts、redirect.ts、preferences.ts
 ├─ docs/                      # VitePress 用户文档（不是本前端源码文档）
 │  ├─ .vitepress/config.js    # 文档站配置（base /docs/，侧边栏）
 │  ├─ guide/、spe/、index.md
@@ -145,13 +145,22 @@ yc/
 
 `router.beforeEach`（`index.ts` 末尾，历史注释含被禁用的旧版守卫）：
 
-1. 读取 `to.meta.requiresAuth`：
+0. **已登录访问登录/注册页（`meta.guestOnly: true`）**：`/login`、`/login/shxzhy`、`/register` 带此标记。已登录时先补拉 `userStore.fetchUserInfo()`（去重），拿到用户信息就 `router.resolve(resolvePostLoginTarget(to.query.redirect, role))` 并以 `{ replace: true }` 跳转（登录页组件不会挂载）；拉不到用户信息则放行到登录页，让用户重新登录。
+1. 读取 `to.meta.requiresAuth`（`/user`、`/oauth/authorize`、`/cloud` 为 `0`，`/dash` 为 `2`，`/shxzhy_drive` 为 `1`）：
    - 未登录（`userStore.getIsLoggedIn` 为假）→ `ElMessage.error('请先登录')`，跳 `/login?redirect=to.fullPath`。
-   - `requiresAuth > 0` 时调用 `userStore.checkUserRole(requiredRole)`（未取到 userInfo 会先 `fetchUserInfo()`；判断 `role >= requiredRole`）。不通过则提示无权限；若连 role 1 都没有则跳 `/user`，否则中断导航（`return false`）。`requiresAuth: 0` 表示仅需登录。
+   - `requiresAuth > 0` 时调用 `userStore.checkUserRole(requiredRole)`（未取到 userInfo 会先 `fetchUserInfo()`；判断 `role >= requiredRole`）。
+   - `checkUserRole` 抛异常时 `try/catch` 兜底：提示「无法验证登录状态」并 `return false` 中止导航（不跳登录页，避免与 `guestOnly` 跳转互踢）。
+   - 不通过只提示一次：`role < 1` 提示「请先完成用户验证后再访问该页面」并送 `/user`；`role >= 1` 提示「您当前账号无权访问该页面」并留在原页（`return false`）。
 2. 设置 `document.title`。
 3. 延迟 400ms 显示全局 loading（`useLoadingStore`），`afterEach` 清除并隐藏。
 
 角色推测：0=普通用户，1=已认证用户，2=管理员（控制台要求 2，慧云云盘镜像要求 1，个人中心/登录即可）。
+
+**登录后落地与回跳**（`utils/redirect.ts`）：
+- `safeRedirect(raw)`：仅接受站内单值路径（以 `/` 开头、非 `//`、非 `/\`、非 `/login*` 或 `/register`）。
+- `homeForRole(role)`：`role >= 2 → /dash`，否则 `/user`。
+- `resolvePostLoginTarget(rawRedirect, role)`：优先合法 `redirect`，否则角色默认页。登录页成功跳转、`guestOnly` 守卫、注册页透传、`TopBar` 登录链接、401 拦截器都围绕它工作。
+- 登录方式切换（`Login` ↔ `ShxzhyLogin`）与注册跳转统一 `replace` 并透传 `redirect`。
 
 ### 4.3 全局入口与布局
 
@@ -166,16 +175,17 @@ yc/
 - State：`token`（初始化自 `localStorage.access_token`）、`userInfo`、`globalSettings`、`isLoggedIn`
 - Getters：`getUserInfo`、`getToken`、`getGlobalSettings`（AsyncState 包装）、`getIsLoggedIn`、`getUserRole`、`getUserPermissions`、`hasPermission`、`hasAnyPermission`
 - 关键 Actions：
-  - `login(params)`：密码先 `SHA-256` 哈希为 `passwordhash` → `POST /auth/login`（`withCredentials`）→ 保存 token 到 localStorage 与 state
-  - `register`：同样哈希后 `POST /auth/register`
-  - `logout`：`POST /auth/logout` 后清空本地状态（注意：网络异常时会 reject，清空逻辑在 try 内）
-  - `fetchUserInfo`：`GET /user/get_user_info_by_token`
+  - `login(params)`：密码先 `SHA-256` 哈希为 `passwordhash` → `POST /auth/login`（`withCredentials`、`silent`）→ 保存 token 到 localStorage 与 state；失败时**抛出带中文消息的 Error**（不再返回 `false`）
+  - `register`：同样哈希后 `POST /auth/register`（`silent`），失败同样 throw
+  - `logout`：`POST /auth/logout` 后在 `finally` 中清空本地状态（弱网/接口失败也能完成登出）
+  - `fetchUserInfo`：`GET /user/get_user_info_by_token`，带 **in-flight Promise 去重**（并发调用复用同一请求）
   - `checkUserRole(role)`：必要时拉取用户信息后比较 `role`
   - `refreshToken`：`POST /auth/refresh`（cookie），更新 token
   - `updateUserName/updateEmail/updateUserPassword`、`sendEmailVerification`、`emailVerify`
-  - 慧云：`shxzhyVerify`（已登录用户校验慧云）、`fetchShxzhyStatus`、`shxzhyLogin`（成功即写入 token/userInfo）
+  - 慧云：`shxzhyVerify`（已登录用户校验慧云）、`fetchShxzhyStatus`（接口失败返回 `null`，用于区分「无法确认」与「确认不可用」）、`shxzhyLogin`（仅 `success && token && userInfo` 三者齐全才写入登录态，否则归一化为 `success:false` + `details`）
   - 钉钉：`fetchDingtalkVerificationToken`、`fetchGlobalSettings`、`fetchDingtalkFileTransferClients`、`updateUerGlobalSettings`
   - `oauthAuthorize`：`POST /auth/oauth/authorize` 返回 `redirect_url`
+- 认证错误消息工具：`getAuthErrorMessage(error, fallback)`（`response.data.detail`（含 422 数组）→ `response.data.message` → 拦截器业务错误 message → 网络异常 → 兜底文案），供登录/注册页面统一展示。
 - `UserInfo` 字段：`id/username/email/emailVerified/avatar?/role/dingtalkBind/permissions?`
 
 ### 5.2 `useClientStore`（`stores/clientStore.ts`）
@@ -226,17 +236,22 @@ yc/
 
 - axios 实例：baseURL=`VITE_API_BASE_URL0`（默认 `https://yc-server-v.xlll.dpdns.org`），超时 30s，JSON。
 - 请求拦截：自动加 `Authorization: Bearer <token>`；GET 追加 `_t` 防缓存。
+- `RequestConfig` 支持 `silent?: boolean`：静默请求不弹全局错误提示（响应体非成功码、HTTP 400/403/404/422/500/网络错误等均受控），由页面统一提示；认证类接口（`/auth/login`、`/auth/register`、`/auth/shxzhy_login`）均传 `silent: true`。
 - 响应拦截：约定响应体 `{ code, data, message, success }`：
   - `code === 200 || 0` → 直接 resolve `data`
-  - `code === 401` → `userStore.logout()` 并 reject
-  - `code === 403` → 提示无权限并 reject
+  - `code === 401` → `userStore.logout()` 并 reject（`silent` 请求不登出、不提示）
+  - `code === 403` → 提示无权限并 reject（`silent` 不提示）
   - `code === 429` → 也 resolve `data`（特殊兼容）
-  - 其他 → `ElMessage.error(message)` 并 reject
-- HTTP 401：若 url 是 `/auth/refresh` 或 detail 为“用户名或密码错误”则跳过；否则尝试 `userStore.refreshToken()`，成功后带新 token 重放原请求返回 `result.data.data`；失败则登出并跳 `/login`。
+  - 其他 → `ElMessage.error(message)`（`silent` 不提示）并 reject
+- HTTP 401：
+  - 认证三接口（`/auth/login`、`/auth/register`、`/auth/shxzhy_login`）直接 `Promise.reject(error)`，不 refresh、不登出、不跳转（注意必须是 reject：写成 `return` 会把拒绝吞成 resolved(undefined) 并丢服务端 `detail`）。
+  - `detail === '用户名或密码错误'` 同样直接 reject；`silent` 请求也直接 reject。
+  - 其余情况尝试 `userStore.refreshToken()`，成功后带新 token 重放原请求返回 `result.data.data`；失败则提示「登录已过期，请重新登录」、登出并 `router.push({ path: '/login', query: { redirect: 当前 fullPath } })`（当前已在 `/login`、`/login/shxzhy`、`/register` 时跳过，基于 `router.currentRoute` 判断，不再用 `window.location.pathname`）。
 - 其他 HTTP 状态统一映射中文提示（400/403/404/422/500/网络异常）。
+- `safeMessage.error` 统一带 `grouping: true`，同名错误合并显示。
 - 方法：`get/post/put/patch/delete/upload/download`，以及 `authget/authpost/authput/authpatch/authdelete`（无 token 直接 reject `未登录`）。
 - 提示使用 `safeMessage`（动态 import Element Plus，延迟到微任务避免组件未挂载报错）。
-- `request1.ts` 类似但 baseURL 为文件服务，响应拦截固定返回 `{ success, screenshots, warn_time }`（截图接口专用）。
+- `request1.ts` 类似但 baseURL 为文件服务，响应拦截固定返回 `{ success, screenshots, warn_time }`（截图接口专用），401 跳转逻辑同 `request.ts`。
 
 ### 6.2 接口清单
 
@@ -306,14 +321,24 @@ yc/
 
 ### 7.4 慧云登录与慧云云盘镜像
 
-- `ShxzhyLogin.vue`：进入即探测 `/auth/shxzhy_status`，三态 banner（检测中/在线/不可用），不可用时提供“重新检测/退回 YC 账号登录”；提交账密（必要时带 captchaId/captchaValue）到 `/auth/shxzhy_login`；成功写入 token 并跳转 redirect。
+- `ShxzhyLogin.vue`：进入即探测 `/auth/shxzhy_status`，状态机 `checking / online / offline / unknown`：
+  - `fetchShxzhyStatus` 返回 `null`（接口失败/网络异常）→ `unknown`（提示「无法确认慧云服务状态」，只有「重新检测」）；返回 `{available:false}` → `offline`（服务端确认不可用，提供「重新检测 / 退回 YC 账号登录」）；`available:true` → `online`。
+  - 首次失败（offline/unknown）后 3 秒静默重试一次（`autoRetried` 标志，恢复在线即取消定时器，组件卸载清理）。
+  - 表单字段级校验（账号/密码/验证码）、错误聚焦与清除；记住我状态用 `utils/preferences.ts` 持久化。
+  - 验证码（无独立刷新接口，方案 B）：服务端在需要时随失败响应下发 `data.captcha_id/captcha_image_base64`；验证码错误且响应未下发新验证码时，前端清空 id/图片/输入并提示「请再次点击登录获取新验证码」，再次提交由服务端重新下发；输入框有 `aria-describedby="captcha-hint"`。
+  - 成功判定与 store 对齐（store 归一化，不会假成功），成功后 `resolvePostLoginTarget` 跳转，无 500ms 延迟。
 - `ShxzhyDrive.vue`：班级下拉（`/api/files/classes`，含自然排序）、关键词搜索、列表/树视图、扫描状态与最近检查时间、文件详情、下载（`download-url`）。只读镜像定位。
 
 ### 7.5 个人中心（`User.vue`）
 
 - 顶部展示用户名/邮箱/验证状态；操作项含修改用户名、邮箱、密码、发送验证邮件、慧云认证（验证码）、钉钉绑定（获取 `dingtalk_verification_token` 生成绑定命令/教程）、全局文件推送相关。
+- 加载失败态：`onMounted` 若尚未有 userInfo 主动 `fetchUserInfo()`（复用 store 去重），失败显示「用户信息加载失败」+「重试」按钮，不再永远转圈。
 - 模态框统一在 `handleModalConfirm` 中分发到对应 store action；慧云验证成功后会 `refreshToken()` + `fetchUserInfo()`。
-- `Authorize.vue`：OAuth 授权确认页，未登录 `router.replace('/login?redirect=...')`，同意调用 `userStore.oauthAuthorize` 并跳 `redirect_url`。
+- `Authorize.vue`：OAuth 授权确认页，四态——
+  - `!paramsValid`（`client_id`/`redirect_uri`/`state`/`code_challenge`/`nonce` 需为非空单值字符串，且 `redirect_uri` 为合法 http/https 地址）→ 参数错误卡片（仅「返回首页」，不弹 toast、不发请求）。
+  - 用户信息加载失败 → 失败卡片（「重新加载」/「重新登录」`/login?redirect=当前完整地址`）。
+  - 加载中 → `LoadingState`；正常 → 授权卡片。
+  - 登录态已由守卫 `requiresAuth: 0` 统一拦截，页面内不再手写登录跳转。同意调用 `userStore.oauthAuthorize` 并跳 `redirect_url`，拒绝跳 `redirect_uri?error=access_denied&state=...`。
 
 ## 8. 样式与 UI 约定
 
@@ -341,16 +366,20 @@ yc/
 2. **`router/index.ts` 含大量注释掉的历史守卫与 query 重写逻辑**：修改鉴权时只改当前生效的 `router.beforeEach`（约 365 行起），不要被注释代码误导；`isSameQuery` 目前仅被注释代码引用。
 3. **`/docs` 路由**：SPA 路由里 `beforeEnter` 直接 `window.location.replace('/docs')`，开发时由 Vite 代理到 5174，生产时由 Vercel 静态目录提供；导航链接混用 `<a href="/docs">` 与 `router.push('/docs/')`。
 4. **`request.ts` 的 429 行为**：`code===429` 时直接 resolve `data`（包括可能的错误体），业务侧需注意；HTTP 401 的 token 刷新重放依赖 `result.data.data` 的响应结构。
-5. **`userStore.logout` 失败会 reject 且跳过本地清理**：弱网下可能导致登出无效。
+5. **`userStore.logout` 已改为 `finally` 清本地状态**（弱网/接口失败也能登出）；不要再把清理放回 `try` 内，否则 `guestOnly` 判断与 401 跳转会拿到脏登录态。
 6. **`AsyncState` 依赖哨兵值约定**：列表/对象请求失败时 store 必须写入 `id:-1`/`uuid:'error'`，否则页面会误判为加载成功或 `data` 为空导致模板报错；新增数据源请遵循。
 7. **类型混合**：`views/*.vue` 多为 JS（无类型），`clientStore`/`api` 是 TS，跨边界传参靠约定；`User.vue`、`ShxzhyDrive.vue`、`DnsUrl.vue` 等单文件 1000+ 行，改动前先定位功能段。
 8. **重复/未用文件**：`stores/counter.ts`、`views/client/model.vue`、两个 `FileIcon.vue`、`components/icons/*`、`composables/useMiddleEllipsis.js`（在用）需区分；`api/flie.ts` 文件名拼写错误但被引用，勿擅自重命名。
 9. **云盘模块有大量 `TODO`**：`cloudStore.ts` 顶部与各接口处的字段名/响应结构尚待后端确认，属于半成品/联调态；修改时集中处理 API 适配层。
 10. **环境变量**：`.env.local` 仅本地存在，CI/部署需配置 `VITE_API_BASE_URL0`、`VITE_API_FILE_URL0`（以及可选的 `VITE_ZXHY`）；不要把真实配置写入文档或提交到仓库。
 11. **`package.json` 依赖与代码不完全对齐**：源码 import 了 `dayjs` 但未在 `dependencies` 中列出（依赖传递可用）；`vue-router@5`、`typescript@6` 等版本较新，升级需谨慎。
-12. **无测试套件**：仓库内没有单元测试/E2E 配置，验证以 `npm run type-check`、`npm run lint` 和手动页面检查为主。
+12. **无测试套件**：仓库内没有单元测试/E2E 配置，验证以 `npm run type-check`、`npm run lint` 和手动页面检查为主；`.workbuddy/e2e/` 下有基于 Playwright 的有头验收脚本（`round12.py`、`round3.py`~`round6.py`，仅 mock 认证接口）。
 13. **`shxzhy` 相关内容较多**：慧云登录/认证/云盘镜像共享“慧云”术语，搜索时可用 `shxzhy` 或 `慧云` 定位。
 14. **样式自动注入**：在 `<style lang="scss">` 中可直接用变量；但普通 `<style>` 或 TS 文件里不生效，需显式引用。
+15. **慧云验证码没有独立刷新接口**：只能随 `/auth/shxzhy_login` 的失败响应被动下发；「换一张」采用方案 B（失败时清空旧验证码，重新提交触发服务端下发新图）。若后端未来提供刷新接口，只需改 `ShxzhyLogin.vue` 的验证码获取分支。
+16. **`axios` 拦截器里不要用 `return` 代替 `Promise.reject`**：会把拒绝吞成 `resolved(undefined)`，调用方拿不到 `error.response.data.detail`，页面只能落回通用文案（4xx 业务错误统一用 `Promise.reject(error)`）。
+17. **`VITE_ZXHY=true`（hash 模式）即将废弃**：新代码不要依赖 `window.location.pathname` 判断路由，统一用 `router.currentRoute`；相关分支可在清理时一并删除。
+18. **登录/注册表单的可访问性**：密码可见性按钮已可 Tab 聚焦（带 `aria-label`/`aria-pressed`），自定义复选框有 `:focus-visible` 焦点环，验证码提示通过 `aria-describedby` 关联；新增表单控件请沿用同一套约定。
 
 ## 11. 常见修改入口速查
 
@@ -359,6 +388,8 @@ yc/
 | 新增页面 | `src/router/index.ts` + `src/views/...` + 如需菜单改 `components/SideBar.vue` |
 | 新增/修改接口 | 对应 `src/api/*.ts`，并在对应 store/页面调用；统一走 `utils/request.ts` |
 | 登录/权限/角色 | `stores/userStore.ts`、`router/index.ts` 守卫、`Login.vue`/`ShxzhyLogin.vue` |
+| 登录回跳/落地页/redirect 校验 | `src/utils/redirect.ts`（`safeRedirect` / `homeForRole` / `resolvePostLoginTarget`） |
+| 登录表单偏好（记住我） | `src/utils/preferences.ts`、`Login.vue` / `ShxzhyLogin.vue` |
 | 客户端设置项/管控开关 | `stores/clientStore.ts` 类型 + `views/client/Setting.vue` + `api/clients.ts` |
 | DNS 记录/截屏 | `views/client/DnsUrl.vue`、`clientStore.fetchDNSUrlRecords`、`api/clients.ts`、`api/flie.ts` |
 | 实时操控 | `views/client/RealtimeControl.vue`、`clientStore` 实时操控段、`api/clients.ts` |

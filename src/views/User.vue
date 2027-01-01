@@ -5,56 +5,70 @@
         <!-- 用户信息头部 - 优化布局 -->
         <div class="profile-header">
           <div class="user-info">
-            <Spinner v-if="!userInfoLoaded" inline size="tiny" />
-            <div v-else class="user-name-wrapper">
-              <h2 class="username">{{ userInfo.username }}</h2>
-              <span class="status-badge" :class="{ verified: userInfo.emailVerified }">
-                {{ userInfo.emailVerified ? '✓ 已验证邮箱' : '未验证邮箱' }}
-              </span>
-            </div>
-            <Spinner v-if="!userInfoLoaded" inline size="tiny" />
-            <p v-else class="user-email">
-              <svg
-                class="info-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+            <!-- 加载失败态：给出明确提示与重试入口，避免永久转圈 -->
+            <div v-if="loadFailed && !userInfoLoaded" class="load-error" role="alert">
+              <span class="load-error-text">用户信息加载失败，请检查网络后重试</span>
+              <button
+                type="button"
+                class="load-error-retry"
+                :disabled="isLoadingUser"
+                @click="loadUser"
               >
-                <path
-                  d="M22 6.5L12 13 2 6.5M2 6.5L12 3l10 3.5M22 6.5V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6.5"
-                />
-                <polyline points="2,6.5 12,13 22,6.5" />
-              </svg>
-              {{ userInfo.email }}
-            </p>
-            <div v-if="userInfoLoaded" class="user-meta">
-              <span class="meta-item" v-if="false">
-                <svg
-                  class="meta-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                已绑定微信
-              </span>
-              <span class="meta-item" v-if="false">
-                <svg
-                  class="meta-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                  <line x1="12" y1="18" x2="12.01" y2="18" />
-                </svg>
-                已绑定手机
-              </span>
+                {{ isLoadingUser ? '加载中...' : '重试' }}
+              </button>
             </div>
+            <template v-else>
+              <Spinner v-if="!userInfoLoaded" inline size="tiny" />
+              <div v-else class="user-name-wrapper">
+                <h2 class="username">{{ userInfo.username }}</h2>
+                <span class="status-badge" :class="{ verified: userInfo.emailVerified }">
+                  {{ userInfo.emailVerified ? '✓ 已验证邮箱' : '未验证邮箱' }}
+                </span>
+              </div>
+              <Spinner v-if="!userInfoLoaded" inline size="tiny" />
+              <p v-else class="user-email">
+                <svg
+                  class="info-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M22 6.5L12 13 2 6.5M2 6.5L12 3l10 3.5M22 6.5V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6.5"
+                  />
+                  <polyline points="2,6.5 12,13 22,6.5" />
+                </svg>
+                {{ userInfo.email }}
+              </p>
+              <div v-if="userInfoLoaded" class="user-meta">
+                <span class="meta-item" v-if="false">
+                  <svg
+                    class="meta-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                  已绑定微信
+                </span>
+                <span class="meta-item" v-if="false">
+                  <svg
+                    class="meta-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" />
+                  </svg>
+                  已绑定手机
+                </span>
+              </div>
+            </template>
           </div>
         </div>
 
@@ -475,6 +489,29 @@ const userInfo = computed(() => userStore.userInfo)
 const userInfoLoaded = computed(() => userInfo.value !== null)
 const userRole = computed(() => userInfo.value?.role || 0)
 // console.log('User info:', userInfo.value)
+
+// 用户信息加载失败态与重试（复用 store 内的 in-flight 去重）
+const loadFailed = ref(false)
+const isLoadingUser = ref(false)
+
+const loadUser = async () => {
+  if (isLoadingUser.value) return
+  isLoadingUser.value = true
+  loadFailed.value = false
+  try {
+    const ok = await userStore.fetchUserInfo()
+    if (!ok && !userStore.getUserInfo) loadFailed.value = true
+  } catch (error) {
+    console.error('Load user info failed:', error)
+    if (!userStore.getUserInfo) loadFailed.value = true
+  } finally {
+    isLoadingUser.value = false
+  }
+}
+
+onMounted(() => {
+  if (!userStore.getUserInfo) loadUser()
+})
 
 const modalVisible = ref(false)
 const modalTitle = ref('')
@@ -935,6 +972,46 @@ const checkMxRecord = async (domain) => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.load-error-retry {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.load-error-retry:hover:not(:disabled) {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.load-error-retry:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .user-name-wrapper {

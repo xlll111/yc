@@ -1,7 +1,33 @@
 <template>
   <div class="auth-container">
+    <!-- 参数错误态：缺少必要参数或回调地址不合法 -->
+    <div v-if="!paramsValid" class="auth-card state-card" role="alert">
+      <h1 class="state-title">授权请求参数无效</h1>
+      <p class="state-desc">
+        授权链接缺少必要参数或回调地址不合法，请返回发起授权的应用重新发起授权。
+      </p>
+      <div class="action-group">
+        <button type="button" class="auth-button secondary" @click="goHome">返回首页</button>
+      </div>
+    </div>
+    <!-- 加载用户信息失败态 -->
+    <div v-else-if="loadFailed && !username" class="auth-card state-card" role="alert">
+      <h1 class="state-title">加载用户信息失败</h1>
+      <p class="state-desc">请检查网络后重试，或重新登录后再继续授权。</p>
+      <div class="action-group">
+        <button
+          type="button"
+          class="auth-button primary"
+          :disabled="isLoadingUser"
+          @click="loadUser"
+        >
+          {{ isLoadingUser ? '正在加载...' : '重新加载' }}
+        </button>
+        <button type="button" class="auth-button secondary" @click="relogin">重新登录</button>
+      </div>
+    </div>
     <!-- 整体加载态：用户名缺失时显示 -->
-    <div v-if="!username" class="loading-wrap">
+    <div v-else-if="!username" class="loading-wrap">
       <LoadingState loading loading-text="加载用户信息..." />
     </div>
     <!-- 正常授权卡片 -->
@@ -107,6 +133,55 @@ const codeChallenge = computed(() => route.query.code_challenge)
 const codeChallengeMethod = computed(() => route.query.code_challenge_method)
 const nonce = computed(() => route.query.nonce)
 
+// 参数校验：必须为非空单值字符串，回调地址需为合法的 http/https 地址
+const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !== ''
+
+const isSafeCallbackUrl = (value) => {
+  if (!isNonEmptyString(value)) return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const paramsValid = computed(
+  () =>
+    isNonEmptyString(clientId.value) &&
+    isNonEmptyString(state.value) &&
+    isNonEmptyString(codeChallenge.value) &&
+    isNonEmptyString(nonce.value) &&
+    isSafeCallbackUrl(redirectUri.value)
+)
+
+// 用户信息加载态（复用 store 内 in-flight 去重）
+const loadFailed = ref(false)
+const isLoadingUser = ref(false)
+
+const loadUser = async () => {
+  if (isLoadingUser.value) return
+  isLoadingUser.value = true
+  loadFailed.value = false
+  try {
+    const ok = await userStore.fetchUserInfo()
+    if (!ok && !userStore.getUserInfo) loadFailed.value = true
+  } catch (error) {
+    console.error('Load user info failed:', error)
+    if (!userStore.getUserInfo) loadFailed.value = true
+  } finally {
+    isLoadingUser.value = false
+  }
+}
+
+const goHome = () => {
+  router.replace('/')
+}
+
+const relogin = () => {
+  router.replace({ path: '/login', query: { redirect: route.fullPath } })
+}
+
 // 根据 scope 展示权限说明
 const scopeMap = {
   openid: { label: '身份标识', desc: '获取您的唯一用户标识' },
@@ -121,20 +196,11 @@ const scopes = computed(() =>
     .map((key) => ({ key, ...(scopeMap[key] || { label: key, desc: '自定义权限' }) }))
 )
 
-onMounted(async () => {
-  // 登录态已由路由守卫（meta.requiresAuth: 0）统一拦截并携带 redirect 跳转，
-  // 这里只负责校验 OAuth 请求参数是否完整
-  // 校验必要参数
-  if (
-    !clientId.value ||
-    !redirectUri.value ||
-    !state.value ||
-    !codeChallenge.value ||
-    !nonce.value
-  ) {
-    ElMessage.error('授权请求参数不完整')
-    return
-  }
+onMounted(() => {
+  // 登录态已由路由守卫（meta.requiresAuth: 0）统一拦截并携带 redirect 跳转；
+  // 参数不完整时直接展示错误卡片，不再弹 toast、也不发起任何请求
+  if (!paramsValid.value) return
+  if (!userStore.getUserInfo) loadUser()
 })
 
 const buildRedirect = (params) => {
@@ -146,10 +212,7 @@ const buildRedirect = (params) => {
 }
 
 const handleAuthorize = async () => {
-  if (!clientId.value || !redirectUri.value) {
-    ElMessage.error('授权请求无效')
-    return
-  }
+  if (!paramsValid.value || isLoading.value) return
   isLoading.value = true
   try {
     const redirectUrl = await userStore.oauthAuthorize({
@@ -170,14 +233,16 @@ const handleAuthorize = async () => {
 }
 
 const handleDeny = () => {
-  if (redirectUri.value && state.value) {
+  if (!paramsValid.value) return
+  try {
     window.location.href = buildRedirect({
       error: 'access_denied',
       error_description: '用户拒绝了授权请求',
       state: state.value,
     })
-  } else {
-    router.back()
+  } catch (e) {
+    console.error('Build deny redirect failed:', e)
+    ElMessage.error('无法返回应用，请手动关闭页面')
   }
 }
 
@@ -217,6 +282,29 @@ onUnmounted(() => {})
   &:hover {
     box-shadow: $shadow-card-hover;
   }
+}
+
+.state-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-6;
+  text-align: center;
+}
+
+.state-title {
+  @include font-family-base;
+  font-size: 22px;
+  font-weight: 600;
+  color: $color-text-base;
+  margin: 0;
+}
+
+.state-desc {
+  @include font-family-base;
+  font-size: $font-size-base;
+  line-height: 1.6;
+  color: $color-text-tertiary;
+  margin: 0 0 $spacing-4;
 }
 
 .brand-section {

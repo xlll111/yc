@@ -88,7 +88,8 @@
               type="button"
               @click="togglePasswordVisibility"
               class="password-toggle"
-              tabindex="-1"
+              :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+              :aria-pressed="showPassword"
             >
               <svg
                 v-if="!showPassword"
@@ -418,6 +419,13 @@ const goShxzhyLogin = () => {
   &:hover {
     color: $color-text-base;
   }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+    border-radius: $radius-sm;
+    color: $color-primary;
+  }
 }
 
 .form-options {
@@ -466,6 +474,11 @@ const goShxzhyLogin = () => {
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
+}
+
+.checkbox-input:focus-visible + .checkbox-custom {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
 }
 
 .checkbox-text {

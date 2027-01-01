@@ -181,7 +181,8 @@
               type="button"
               @click="togglePasswordVisibility"
               class="password-toggle"
-              tabindex="-1"
+              :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+              :aria-pressed="showPassword"
             >
               <svg
                 v-if="!showPassword"
@@ -242,6 +243,7 @@
               class="form-input captcha-input"
               :class="{ 'input-error': errors.captcha }"
               :disabled="formDisabled"
+              aria-describedby="captcha-hint"
               @input="clearError('captcha')"
             />
             <img
@@ -252,7 +254,9 @@
             />
           </div>
           <p v-if="errors.captcha" class="error-message">{{ errors.captcha }}</p>
-          <p v-else class="captcha-hint">看不清？再次点击「登录」可重新获取验证码</p>
+          <p v-else id="captcha-hint" class="captcha-hint">
+            看不清？再次点击「登录」可重新获取验证码
+          </p>
         </div>
 
         <div class="form-options">
@@ -837,6 +841,13 @@ onBeforeUnmount(() => {
   &:hover {
     color: $color-text-base;
   }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+    border-radius: $radius-sm;
+    color: $color-primary;
+  }
 }
 
 .captcha-input ~ .password-toggle {
@@ -889,6 +900,11 @@ onBeforeUnmount(() => {
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
+}
+
+.checkbox-input:focus-visible + .checkbox-custom {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
 }
 
 .checkbox-text {

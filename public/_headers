@@ -16,8 +16,9 @@
 
   # F4: CSP — 基线策略（主 SPA 与静态资源）
   # img-src / connect-src 均已放行 class.xlll.dpdns.org（截图域名）
+  # connect-src 已放行 yc-media.xlll111.cn（慧云云盘下载代理）
   # script-src 放行 Cloudflare Web Analytics beacon
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://class.xlll.dpdns.org; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://class.xlll.dpdns.org; font-src 'self' data:; connect-src 'self' https://yc-server-v.xlll.dpdns.org https://class.xlll.dpdns.org https://yc-media.xlll111.cn; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
   # 补充加固：内容类型嗅探防护
   X-Content-Type-Options: nosniff

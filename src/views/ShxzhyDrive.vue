@@ -238,11 +238,12 @@
               <div class="col col-op" data-label="操作">
                 <button
                   class="btn btn-primary btn-sm"
-                  :disabled="downloadingId === item.id"
+                  :disabled="!!download && !isDownloading(item.id)"
                   @click="handleDownload(item)"
                 >
                   <svg
                     class="icon"
+                    :class="{ spinning: isDownloading(item.id) }"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -254,7 +255,7 @@
                     <path d="m7 11 5 5 5-5" />
                     <path d="M4 20h16" />
                   </svg>
-                  {{ downloadingId === item.id ? '获取中' : '下载' }}
+                  {{ downloadText(item.id, '下载') }}
                 </button>
                 <button class="btn btn-ghost btn-sm" @click="openDetail(item)">详情</button>
               </div>
@@ -332,7 +333,7 @@
             @click="
               node.isDir
                 ? toggleDir(node.path)
-                : handleDownload({ id: node.file_id, filename: node.name })
+                : handleDownload({ id: node.file_id, filename: node.name, size: node.size })
             "
           >
             <template v-if="node.isDir">
@@ -374,7 +375,7 @@
               <span class="tree-icon">
                 <FileIcon :filename="node.name" />
               </span>
-              <Spinner v-if="downloadingId === node.file_id" inline size="tiny" />
+              <Spinner v-if="isDownloading(node.file_id)" inline size="tiny" />
               <span class="tree-name" :class="{ 'is-deleted': node.is_deleted }">
                 {{ node.name }}
               </span>
@@ -448,10 +449,10 @@
               <button class="btn btn-secondary" @click="detailVisible = false">关闭</button>
               <button
                 class="btn btn-primary"
-                :disabled="!detail || downloadingId === detail.id"
+                :disabled="!detail || (!!download && !isDownloading(detail.id))"
                 @click="handleDownload(detail)"
               >
-                {{ downloadingId === detail?.id ? '获取中…' : '下载文件' }}
+                {{ downloadText(detail?.id, '下载文件') }}
               </button>
             </div>
           </div>
@@ -462,7 +463,7 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, onMounted, ref, watch } from 'vue'
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 import { request } from '@/utils/request'
@@ -484,7 +485,10 @@ const pageSize = 20
 
 const listLoading = ref(false)
 const listError = ref('')
-const downloadingId = ref(null)
+// 当前下载任务：null | { id, phase, loaded, total }
+// phase: preparing 获取下载链接 | downloading 拉取中
+const download = ref(null)
+let downloadAbort = null
 const isRefreshing = ref(false)
 
 const treeData = ref(null)
@@ -741,28 +745,215 @@ const handleRefresh = async () => {
   }
 }
 
-const handleDownload = async (item) => {
-  if (!item?.id || downloadingId.value) return
-  downloadingId.value = item.id
+const isDownloading = (id) => !!id && download.value?.id === id
+
+const downloadText = (id, idleText) => {
+  const d = download.value
+  if (!d || d.id !== id) return idleText
+  if (d.phase === 'preparing') return '取消'
+  const pct = d.total > 0 ? ` ${Math.min(100, Math.floor((d.loaded / d.total) * 100))}%` : ''
+  return `取消${pct}`
+}
+
+/** 解析 Content-Disposition，优先 RFC 5987 的 filename*（中文名走这里） */
+const parseDispositionFilename = (header) => {
+  if (!header) return ''
+  const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(header)
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim().replace(/^"|"$/g, ''))
+    } catch {
+      /* 编码异常时继续尝试普通 filename */
+    }
+  }
+  const quoted = /filename\s*=\s*"([^"]*)"/i.exec(header)
+  if (quoted) return quoted[1]
+  const plain = /filename\s*=\s*([^;]+)/i.exec(header)
+  return plain ? plain[1].trim() : ''
+}
+
+const sanitizeFilename = (name) => {
+  const invalid = /[\\/"<>:|?*]/
+  let cleaned = ''
+  for (const ch of String(name ?? '')) {
+    // 去掉控制字符与文件系统非法字符，避免保存对话框/下载属性异常
+    cleaned += ch.codePointAt(0) < 32 || invalid.test(ch) ? '_' : ch
+  }
+  return cleaned.trim() || 'download'
+}
+
+const fetchDownloadUrl = async (fileId) => {
+  const res = await request.authget(`/api/files/${fileId}/download-url`, undefined, {
+    silent: true,
+  })
+  const data = res?.data ?? res
+  const url = data?.download_url
+  if (!url) throw new Error('未获取到下载链接')
+  return url
+}
+
+const readErrorDetail = async (resp) => {
   try {
-    const res = await request.authget(`/api/files/${item.id}/download-url`)
-    const data = res?.data ?? res
-    const url = data?.download_url
-    if (!url) throw new Error('empty download url')
+    const body = await resp.json()
+    if (typeof body?.detail === 'string') return body.detail
+  } catch {
+    /* 非 JSON 响应 */
+  }
+  return ''
+}
 
-    // 用隐藏 iframe 触发下载，不会打开新窗口
-    const iframe = document.createElement('iframe')
-    iframe.style.display = 'none'
-    iframe.src = url
-    document.body.appendChild(iframe)
-    // 稍后清理
-    setTimeout(() => document.body.removeChild(iframe), 60_000)
+const formatDownloadError = (err) => {
+  if (err?.__apiMessage && err.message) return err.message
+  const detail = err?.response?.data?.detail
+  if (typeof detail === 'string' && detail) return detail
+  if (err instanceof Error && err.message && err.message !== 'Failed to fetch') return err.message
+  return '下载失败，请检查网络连接后重试'
+}
 
-    ElMessage.success('下载链接已获取，正在下载…')
-  } catch (e) {
-    ElMessage.error('获取下载链接失败，请稍后重试')
+/** 超过该阈值的大文件改走浏览器原生下载（默认下载目录，不占页面内存） */
+const NATIVE_DOWNLOAD_THRESHOLD = 100 * 1024 * 1024
+
+/** 原生导航下载：响应带 attachment，页面不会被替换，由浏览器下载管理器写盘 */
+const triggerNativeDownload = (url) => {
+  const link = document.createElement('a')
+  link.href = url
+  link.rel = 'noopener'
+  link.style.display = 'none'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+}
+
+const handleDownload = async (item) => {
+  const id = item?.id
+  if (!id) return
+
+  // 同一文件下载中再次点击 = 取消
+  if (download.value?.id === id) {
+    downloadAbort?.abort()
+    return
+  }
+  if (download.value) {
+    ElMessage.warning('已有文件正在下载，请稍候')
+    return
+  }
+
+  const controller = new AbortController()
+  downloadAbort = controller
+  download.value = { id, phase: 'preparing', loaded: 0, total: 0 }
+  const knownSize = Number(item.size) || 0
+
+  try {
+    const suggestedName = sanitizeFilename(item.filename || item.name || 'download')
+
+    // 拉起下载链接；403 多为令牌失效，重签一次再试（令牌在 TTL 内可重放）
+    let url = await fetchDownloadUrl(id)
+    if (controller.signal.aborted) return
+
+    // 已知是大文件：直接走浏览器原生下载，不经过页面内存
+    if (knownSize >= NATIVE_DOWNLOAD_THRESHOLD) {
+      triggerNativeDownload(url)
+      ElMessage.success('文件较大，已交由浏览器下载，请查看下载列表')
+      return
+    }
+
+    let resp = null
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (controller.signal.aborted) return
+      // 保持为不带自定义头的简单 GET（不触发 CORS 预检）；yc-media 响应已带 no-store
+      resp = await fetch(url, { signal: controller.signal })
+      if (resp.status !== 403 || attempt === 1) break
+      resp.body?.cancel?.()
+      url = await fetchDownloadUrl(id)
+    }
+
+    if (!resp.ok) {
+      const detail = await readErrorDetail(resp)
+      throw new Error(detail || `下载失败（HTTP ${resp.status}）`)
+    }
+
+    const total = Number(resp.headers.get('content-length')) || 0
+    const filename =
+      parseDispositionFilename(resp.headers.get('content-disposition')) || suggestedName
+    const contentType = resp.headers.get('content-type') || 'application/octet-stream'
+
+    // 响应头暴露出的实际体积达到阈值：立即放弃 Blob 路径，转原生下载
+    if (total >= NATIVE_DOWNLOAD_THRESHOLD) {
+      resp.body?.cancel?.()
+      triggerNativeDownload(url)
+      ElMessage.success('文件较大，已交由浏览器下载，请查看下载列表')
+      return
+    }
+
+    download.value = { id, phase: 'downloading', loaded: 0, total }
+
+    const reader = resp.body.getReader()
+    const chunks = []
+    let loaded = 0
+    let lastTick = 0
+    const report = (force = false) => {
+      const now = performance.now()
+      if (!force && now - lastTick < 100) return
+      lastTick = now
+      if (download.value?.id === id) download.value.loaded = loaded
+    }
+
+    // item.size 缺失或不准（上游 chunked 无 Content-Length）时，边拉边判阈值
+    let switchToNative = false
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      loaded += value.byteLength
+      report()
+      if (loaded >= NATIVE_DOWNLOAD_THRESHOLD) {
+        switchToNative = true
+        break
+      }
+    }
+
+    if (switchToNative) {
+      try {
+        await reader.cancel()
+      } catch {
+        /* ignore */
+      }
+      chunks.length = 0
+      // 流可能已拉了很久，原生下载前重签一次链接，避免 300s 过期导致跳到错误页
+      let nativeUrl = url
+      try {
+        nativeUrl = await fetchDownloadUrl(id)
+      } catch {
+        /* 重签失败则沿用原链接 */
+      }
+      triggerNativeDownload(nativeUrl)
+      ElMessage.success('文件较大，已交由浏览器下载，请查看下载列表')
+      return
+    }
+
+    report(true)
+
+    // 交给浏览器按默认下载目录保存（不弹保存位置选择框）
+    const blob = new Blob(chunks, { type: contentType })
+    const objectUrl = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+
+    ElMessage.success('下载完成')
+  } catch (err) {
+    if (controller.signal.aborted || err?.name === 'AbortError') {
+      ElMessage.info('已取消下载')
+    } else {
+      ElMessage.error(formatDownloadError(err))
+    }
   } finally {
-    downloadingId.value = null
+    if (downloadAbort === controller) downloadAbort = null
+    if (download.value?.id === id) download.value = null
   }
 }
 
@@ -794,6 +985,10 @@ onMounted(async () => {
   fetchFiles()
   loadTree()
   loadScanStatus()
+})
+
+onBeforeUnmount(() => {
+  downloadAbort?.abort()
 })
 </script>
 <style lang="scss" scoped>

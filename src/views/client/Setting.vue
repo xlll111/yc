@@ -152,6 +152,28 @@
           </div>
         </div>
       </div>
+
+      <!-- 应用限制卡片 -->
+      <div class="setting-card">
+        <div class="card-header">
+          <h2 class="card-title">应用限制</h2>
+        </div>
+        <div class="card-body">
+          <div class="toggle-item">
+            <div class="toggle-label">
+              <span>禁用 QQ 娱乐</span>
+              <p class="toggle-desc">阻止用户使用 QQ 娱乐相关功能</p>
+            </div>
+            <label class="switch">
+              <ToggleSwitch
+                :model-value="form.disableQqEntertainment"
+                @update:model-value="form.disableQqEntertainment = $event"
+                aria-label="禁用 QQ 娱乐"
+              />
+            </label>
+          </div>
+        </div>
+      </div>
       <!-- 保存按钮区域 -->
       <div class="save-section">
         <button type="submit" class="save-btn" :disabled="isSaving">

@@ -24,6 +24,7 @@ export interface clientSettings {
   disableSystemSettings: boolean
   disableControlPanel: boolean
   disableHotspot: boolean
+  disableQqEntertainment: boolean
 }
 export interface clientRecord {
   id: number
@@ -38,6 +39,7 @@ export interface clientSettingsRequest {
   disableSystemSettings: boolean
   disableControlPanel: boolean
   disableHotspot: boolean
+  disableQqEntertainment: boolean
 }
 export interface clientUDisk {
   id: number
@@ -236,6 +238,7 @@ export const useClientStore = defineStore('client', () => {
           disableSystemSettings: false,
           disableControlPanel: false,
           disableHotspot: false,
+          disableQqEntertainment: false,
         }
       }
     } else {

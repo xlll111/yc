@@ -118,7 +118,7 @@ yc/
 | `/dash/clients` | clients | `views/ClientsList.vue` | 客户端卡片列表（在线状态按 lastSeen、排序、进入详情） |
 | `/dash/client` | client | `views/Client.vue`（需已选客户端，否则回列表） | 单客户端容器，子路由见下 |
 | `/dash/client/overview` | overview | `client/Overview.vue` | 客户端信息、在线状态、版本检查、备注编辑、联网授权状态摘要、快捷入口 |
-| `/dash/client/setting` | setting | `client/Setting.vue` | 安全策略开关：全局联网控制、宵禁（硬编码 18:30–7:15）、U 盘管控、禁用热点、禁用任务管理器/系统设置/控制面板 |
+| `/dash/client/setting` | setting | `client/Setting.vue` | 安全策略开关：安全控制（全局联网控制、宵禁 18:30–7:15、U 盘管控、禁用热点）、禁用系统应用（任务管理器/系统设置/控制面板）、应用限制（禁用 QQ 娱乐） |
 | `/dash/client/quick_command` | quick_command | `client/QuickCommand.vue` | 按分类展示服务端下发的快捷指令，可执行/取消（`cat_system` 不显示取消），二次确认 |
 | `/dash/client/realtime_control` | realtime_control | `client/RealtimeControl.vue` | 实时操控：查询可启动应用/运行中进程（异步 requestId + 轮询）、启动/关闭应用、批量键击事件（单次 ≤64） |
 | `/dash/client/authorize_net` | authorize_net | `client/NetAuth.vue` | 联网授权管理：设置/取消限时联网授权（预设时长） |
@@ -301,7 +301,7 @@ yc/
 ### 7.1 客户端管理数据模型（`clientStore.ts`）
 
 - `clientInfo`：`uuid, ipAddress?, hostname?, osInfo?, lastSeen?, note?, version?`
-- `clientSettings`：`id?, netAllowedUntil(null|ISO), netControlEnabled, netPeriodEnabled, usbControlEnabled, disableTaskManager, disableSystemSettings, disableControlPanel, disableHotspot`
+- `clientSettings`：`id?, netAllowedUntil(null|ISO), netControlEnabled, netPeriodEnabled, usbControlEnabled, disableTaskManager, disableSystemSettings, disableControlPanel, disableHotspot, disableQqEntertainment`
 - `clientWhiteListItem`：`{ id, appName }`
 - `clientUDisk`：`{ id, volName, usbId, allowed, lastTime }`；`clientUDiskRecord` 另有 `uuid/time`
 - `clientDnsUrlRecord`：`{ id, url, time, detection }`

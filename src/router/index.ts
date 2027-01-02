@@ -14,6 +14,7 @@ const User = () => import('@/views/User.vue')
 const Cloud = () => import('@/views/cloud/CloudPage.vue')
 const ClientsList = () => import('@/views/ClientsList.vue')
 const GlobalSetting = () => import('@/views/GlobalSetting.vue')
+const AdminLogs = () => import('@/views/admin/AdminLogs.vue')
 const EmailVerify = () => import('@/views/EmailVerify.vue')
 const Authorize = () => import('@/views/Authorize.vue')
 
@@ -163,6 +164,20 @@ const router = createRouter({
           component: GlobalWeeklyReport,
           meta: {
             title: '周报',
+          },
+        },
+        {
+          path: 'admin',
+          redirect: '/dash/admin/logs',
+        },
+        {
+          path: 'admin/logs',
+          name: 'AdminLogs',
+          component: AdminLogs,
+          meta: {
+            title: '日志查询',
+            // 仅 role=99 的管理员可访问（高于控制台的 role>=2）
+            requiresAuth: 99,
           },
         },
         {

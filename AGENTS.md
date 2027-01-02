@@ -58,6 +58,7 @@ yc/
 │  ├─ api/                    # 接口定义（按域拆分）
 │  │  ├─ user.ts              # 用户/认证/OAuth/慧云登录/全局设置
 │  │  ├─ clients.ts           # 客户端管理/快捷指令/实时操控/周报
+│  │  ├─ admin.ts             # 管理员接口：GET /admin/logs 日志查询（仅 role=99）
 │  │  └─ flie.ts              # 截屏接口（文件名拼写如此，勿改引用）
 │  ├─ stores/                 # Pinia
 │  │  ├─ userStore.ts         # 用户、token、角色、权限、登录/注册/慧云/设置/OAuth
@@ -126,6 +127,7 @@ yc/
 | `/dash/client/url_records` | url_records | `client/DnsUrl.vue` | DNS/URL 访问记录：按日筛选、仅告警过滤、按小时分组、无限滚动分页、告警项查询截屏 |
 | `/dash/global_settings` | GlobalSetting | `views/GlobalSetting.vue` | 全局设置：钉钉文件推送开关与推送客户端多选 |
 | `/dash/global_settings/weekly_report` | GlobalWeeklyReport | `weekly-report-console/WeeklyReportPanel.vue` | 控制台内周报：选客户端+周次，复用 `weekly-report/index.vue` |
+| `/dash/admin/logs` | AdminLogs | `views/admin/AdminLogs.vue` | 管理员日志查询（`requiresAuth: 99`，仅 `role=99` 可见/可访问）：多条件筛选、游标分页加载、展开详情/堆栈/extra、复制与按字段下钻；`/dash/admin` 重定向到此 |
 | `/about` | About | `views/AboutView.vue` | 关于页 |
 | `/user` | User | `views/User.vue` | 个人中心：修改用户名/邮箱/密码、邮箱验证、慧云认证、钉钉绑定与文件推送配置等 |
 | `/cloud` | Cloud | `views/cloud/CloudPage.vue` | 云盘，`requiresAuth: 0`（仅需登录） |
@@ -279,6 +281,10 @@ yc/
 
 **截屏（`api/flie.ts`，`fileApi` → `request1`）**
 - `GET /api/get_screenshots?uuid=&warn_time=`
+
+**管理员（`api/admin.ts`，`adminApi`，仅 `role=99`）**
+- `GET /admin/logs`（query 全部可选：`level/category/event/outcome/reason/request_id/user_id/client_uuid/fingerprint/path/since/until/before_id/limit`，返回 `{ items, count, has_more, next_before_id, filters }`；游标分页用 `before_id = next_before_id`；`request.ts` 自动注入 Bearer token）
+- 侧边栏「管理员」分组仅当 `userStore.getUserRole >= 99` 时显示（`SideBar.vue` 的 `adminOnly` 菜单项）
 
 **云盘（直接写在 `cloudStore.ts` / `useFileDownload.ts`，前缀 `/api/cloud`）**
 - 文件夹：`GET/POST /api/cloud/folders`、`PATCH/DELETE /api/cloud/folders/{id}`

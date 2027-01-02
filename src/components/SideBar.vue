@@ -35,7 +35,7 @@
 
       <!-- 导航菜单列表 -->
       <nav class="sidebar-nav">
-        <div v-for="item in menuItems" :key="item.id" class="nav-item-wrapper">
+        <div v-for="item in visibleMenuItems" :key="item.id" class="nav-item-wrapper">
           <!-- 分组标题 -->
           <div
             v-if="
@@ -111,6 +111,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import dashIcon from './icons/dashIcon.vue'
 import { useClientStore } from '@/stores/clientStore'
+import { useUserStore } from '@/stores/userStore'
 
 // 定义侧边栏菜单数据结构
 const menuItems = ref([
@@ -150,6 +151,16 @@ const menuItems = ref([
     text: '周报',
     link: '/global_settings/weekly_report',
   },
+  {
+    id: 'admin',
+    type: 'group',
+    text: '管理员',
+    collapsible: true,
+    defaultOpen: true,
+    adminOnly: true,
+    items: [{ id: 'admin_logs', text: '日志查询', link: '/admin/logs' }],
+    // 后续管理员功能继续在 items 中追加
+  },
   // {
   //   id: '',
   //   type: '',
@@ -157,6 +168,12 @@ const menuItems = ref([
   //   link: '/',
   // },
 ])
+
+const userStore = useUserStore()
+// 管理员菜单仅 role=99 可见
+const visibleMenuItems = computed(() =>
+  menuItems.value.filter((item) => !item.adminOnly || userStore.getUserRole >= 99),
+)
 
 // 分组展开状态管理
 const openGroups = ref(new Set())
